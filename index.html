@@ -279,6 +279,11 @@
       border-color: #bbf7d0;
     }
 
+    .etapa-item.estourada {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
     .etapa-header {
       display: flex;
       justify-content: space-between;
@@ -294,6 +299,40 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .etapa-valores-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-edit-orc-etapa {
+      min-height: 26px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      cursor: pointer;
+    }
+
+    .btn-edit-orc-etapa:active {
+      background: #dbeafe;
+    }
+
+    .etapa-sub-valores {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
     }
 
     .btn-check-etapa {
@@ -456,6 +495,31 @@
       margin-top: 8px;
     }
 
+    .quick-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-tag {
+      min-height: 32px;
+      padding: 4px 10px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-tag:active {
+      background: #dbeafe;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .chip-btn {
       min-height: 36px;
       padding: 6px 4px;
@@ -526,6 +590,15 @@
       transform: scale(0.99);
     }
 
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      flex: 1;
+      min-height: 48px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
     .btn-secondary {
       background: #e2e8f0;
       color: var(--text);
@@ -545,11 +618,25 @@
       font-weight: 700;
     }
 
+    .cotacao-resumo-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
     .cotacao-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 10px;
     }
 
     .cotacao-card {
@@ -560,6 +647,11 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .cotacao-card.melhor-opcao {
+      border-color: #86efac;
+      background: #f0fdf4;
     }
 
     .cotacao-card.fechado {
@@ -578,6 +670,28 @@
       font-weight: 800;
       font-size: 0.98rem;
       color: var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-melhor {
+      background: #16a34a;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .badge-diff {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
     .cotacao-desc {
@@ -611,7 +725,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     @media (min-width: 640px) {
@@ -619,6 +733,47 @@
         grid-template-columns: 2fr 1fr 1fr;
         gap: 10px;
       }
+    }
+
+    .filtro-resumo-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .filtro-resumo-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filtro-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .btn-limpar-filtros {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      min-height: 28px;
     }
 
     .mobile-list {
@@ -757,6 +912,52 @@
       font-size: 1.05rem;
     }
 
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 14px);
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-box.sucesso {
+      background: #14532d;
+      border: 1px solid #22c55e;
+    }
+
+    .toast-box.alerta {
+      background: #78350f;
+      border: 1px solid #f59e0b;
+    }
+
+    .toast-box.erro {
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+    }
+
+    @media (min-width: 900px) {
+      .toast-box {
+        bottom: 24px;
+      }
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -815,6 +1016,7 @@
 <body>
 
 <div id="loader">Carregando dados da obra...</div>
+<div id="toastNotificacao" class="toast-box" role="status" aria-live="polite"></div>
 
 <header>
   <h1>🏗️ Controle de Obra</h1>
@@ -902,6 +1104,9 @@
     <input type="hidden" id="editComprovanteUrl">
     <input type="hidden" id="status" value="Pago">
 
+    <datalist id="listaSugestoesDescricao"></datalist>
+    <datalist id="listaSugestoesFornecedor"></datalist>
+
     <div class="form-grid">
       <div class="form-group">
         <label for="valor">Valor (R$)</label>
@@ -933,7 +1138,15 @@
 
       <div class="form-group">
         <label for="descricao">O que foi comprado / serviço?</label>
-        <input type="text" id="descricao" placeholder="Ex: Terreno, 20 sacos de cimento, diária...">
+        <input type="text" id="descricao" list="listaSugestoesDescricao" placeholder="Ex: Terreno, 20 sacos de cimento, diária...">
+        <div class="quick-chips-wrap">
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Cimento')">Cimento</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Areia / Pedra')">Areia / Pedra</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Tijolo / Bloco')">Tijolo / Bloco</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Ferro / Aço')">Ferro / Aço</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Diária / Pedreiro')">Diária / Pedreiro</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Locação')">Locação</button>
+        </div>
       </div>
 
       <div class="form-group">
@@ -943,7 +1156,8 @@
 
       <div class="form-group">
         <label for="fornecedor">Loja / Depósito / Prestador</label>
-        <input type="text" id="fornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro">
+        <input type="text" id="fornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro">
+        <div id="chipsFornecedores" class="quick-chips-wrap"></div>
       </div>
 
       <div class="form-group">
@@ -994,7 +1208,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label for="cotFornecedor">Local / Loja / Prestador</label>
-          <input type="text" id="cotFornecedor" placeholder="Ex: Depósito Central, Casa do Construtor...">
+          <input type="text" id="cotFornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Depósito Central, Casa do Construtor...">
         </div>
 
         <div class="form-group">
@@ -1007,7 +1221,7 @@
 
         <div class="form-group">
           <label for="cotDescricao">O que foi orçado?</label>
-          <input type="text" id="cotDescricao" placeholder="Ex: 50 sacos de cimento + ferro 8mm">
+          <input type="text" id="cotDescricao" list="listaSugestoesDescricao" placeholder="Ex: 50 sacos de cimento + ferro 8mm">
         </div>
 
         <div class="form-group">
@@ -1028,6 +1242,14 @@
 
       <div class="btn-row">
         <button type="button" class="btn-primary" onclick="salvarNovaCotacao()">➕ Registrar Orçamento</button>
+      </div>
+
+      <div id="resumoCotacoesBar" class="cotacao-resumo-bar" style="display:none;">
+        <span id="txtCotacoesAbertas" style="font-weight:700;color:var(--muted);">0 em aberto</span>
+        <div class="filtro-resumo-pills">
+          <span class="filtro-pill text-success" id="txtMenorCotacao">Menor em aberto: —</span>
+          <span class="filtro-pill" id="txtSomaCotacoesAbertas">Total em aberto: R$ 0,00</span>
+        </div>
       </div>
 
       <div id="listaCotacoes" class="cotacao-list"></div>
@@ -1071,6 +1293,18 @@
       </select>
     </div>
 
+    <div id="resumoFiltroHistorico" class="filtro-resumo-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="txtQtdFiltrada" style="font-weight:700;color:var(--muted);">0 itens exibidos</span>
+        <button type="button" id="btnLimparFiltros" class="btn-limpar-filtros" style="display:none;" onclick="limparFiltrosHistorico()">🧹 Limpar filtros</button>
+      </div>
+      <div class="filtro-resumo-pills">
+        <span class="filtro-pill text-success" id="txtPagoFiltrado">Pago: R$ 0,00</span>
+        <span class="filtro-pill text-warning" id="txtPendenteFiltrado">Pendente: R$ 0,00</span>
+        <span class="filtro-pill" id="txtTotalFiltrado">Total: R$ 0,00</span>
+      </div>
+    </div>
+
     <div id="listaMobile" class="mobile-list"></div>
 
     <div class="table-wrap">
@@ -1093,6 +1327,29 @@
     </div>
   </div>
 
+</div>
+
+<!-- Modal para Editar Orçamento da Etapa -->
+<div id="modalEditarOrcamentoEtapa" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>✏️ Definir Orçamento da Etapa</h3>
+    <input type="hidden" id="editOrcNomeEtapa">
+    <div id="resumoOrcEtapaModal" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.9rem;"></div>
+
+    <div class="form-group">
+      <label for="inputNovoOrcamentoEtapa">Valor Orçado para esta Etapa (R$)</label>
+      <div class="money-input-wrap">
+        <span class="money-prefix">R$</span>
+        <input type="text" id="inputNovoOrcamentoEtapa" inputmode="numeric" placeholder="0,00" oninput="aoDigitarValor(event, 'inputNovoOrcamentoEtapa')">
+      </div>
+      <span class="helper-inline">Deixe em branco ou 0,00 para remover o orçamento desta etapa</span>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="salvarOrcamentoEtapaModal()">💾 Salvar Orçamento</button>
+      <button type="button" class="btn-secondary" onclick="fecharModalOrcamentoEtapa()">Cancelar</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal para Fechar Orçamento e Escolher Etapa -->
@@ -1143,6 +1400,19 @@
     <div class="btn-row">
       <button type="button" class="btn-primary" onclick="confirmarFechamentoCotacao()">💾 Confirmar e Lançar Gasto</button>
       <button type="button" class="btn-secondary" onclick="fecharModalCotacao()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Seguro de Confirmação de Exclusão -->
+<div id="modalConfirmarExclusao" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 id="tituloModalExclusao">🗑️ Confirmar Exclusão</h3>
+    <div id="detalhesModalExclusao" style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:12px;font-size:0.9rem;color:#7f1d1d;"></div>
+    <div style="font-size:0.82rem;color:var(--muted);">Essa ação removerá o registro da planilha permanentemente.</div>
+    <div class="btn-row">
+      <button type="button" class="btn-danger" onclick="executarExclusaoConfirmada()">🗑️ Sim, Excluir</button>
+      <button type="button" class="btn-secondary" onclick="fecharModalExclusao()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -1207,6 +1477,8 @@
     }
   };
   let anexoSelecionado = null;
+  let toastTimer = null;
+  let exclusaoPendente = null;
 
   const formatarMoeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const formatarNumeroBR = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1214,6 +1486,17 @@
     const num = Number(v || 0);
     return num > 0 ? num.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " m²" : "—";
   };
+
+  function mostrarToast(mensagem, tipo = "sucesso") {
+    const el = document.getElementById("toastNotificacao");
+    if (!el) return;
+    el.textContent = mensagem;
+    el.className = "toast-box show " + tipo;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 3200);
+  }
 
   function isAppsScriptSandbox() {
     return typeof google !== "undefined" && google.script && typeof google.script.run !== "undefined";
@@ -1350,7 +1633,7 @@
 
   function tratarErro(err) {
     mostrarLoader(false);
-    alert("Erro: " + (err && err.message ? err.message : err));
+    mostrarToast("❌ " + (err && err.message ? err.message : err), "erro");
   }
 
   function escapeHtml(texto) {
@@ -1403,6 +1686,7 @@
       .then((dados) => {
         alternarCardTerreno(false);
         atualizarTela(dados);
+        mostrarToast("✅ Medidas do terreno salvas!");
       })
       .catch(tratarErro);
   }
@@ -1459,6 +1743,72 @@
     atualizarCustoPorM2();
   }
 
+  function preencherCampoRapido(campoId, texto) {
+    const campo = document.getElementById(campoId);
+    if (!campo) return;
+    campo.value = texto;
+    campo.focus();
+  }
+
+  function atualizarSugestoesRapidas() {
+    const contagemForn = {};
+    const setDescricoes = new Set([
+      "Cimento",
+      "Areia / Pedra",
+      "Tijolo / Bloco",
+      "Ferro / Aço",
+      "Diária / Pedreiro",
+      "Locação"
+    ]);
+    const setFornecedores = new Set();
+
+    (estado.lancamentos || []).forEach(item => {
+      const desc = String(item.descricao || "").trim();
+      const forn = String(item.fornecedor || "").trim();
+      if (desc) setDescricoes.add(desc);
+      if (forn) {
+        setFornecedores.add(forn);
+        contagemForn[forn] = (contagemForn[forn] || 0) + 1;
+      }
+    });
+
+    (estado.cotacoes || []).forEach(cot => {
+      const forn = String(cot.fornecedor || "").trim();
+      if (forn) setFornecedores.add(forn);
+    });
+
+    const dlDesc = document.getElementById("listaSugestoesDescricao");
+    if (dlDesc) {
+      dlDesc.innerHTML = Array.from(setDescricoes)
+        .slice(0, 40)
+        .map(d => `<option value="${escapeHtml(d)}"></option>`)
+        .join("");
+    }
+
+    const dlForn = document.getElementById("listaSugestoesFornecedor");
+    if (dlForn) {
+      dlForn.innerHTML = Array.from(setFornecedores)
+        .slice(0, 40)
+        .map(f => `<option value="${escapeHtml(f)}"></option>`)
+        .join("");
+    }
+
+    const topFornecedores = Object.entries(contagemForn)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(entry => entry[0]);
+
+    const wrapChipsForn = document.getElementById("chipsFornecedores");
+    if (wrapChipsForn) {
+      wrapChipsForn.innerHTML = topFornecedores
+        .map(forn => {
+          const fornCod = encodeURIComponent(forn);
+          return `<button type="button" class="chip-tag" onclick="preencherCampoRapido('fornecedor', decodeURIComponent('${fornCod}'))">${escapeHtml(forn)}</button>`;
+        })
+        .join("");
+    }
+  }
+
   function irParaSecao(secaoId, navId) {
     document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
     if (navId) document.getElementById(navId).classList.add("active");
@@ -1479,7 +1829,7 @@
     if (!arquivo) return;
 
     if (arquivo.size > MAX_BYTES_ANEXO) {
-      alert("O arquivo excede o limite de 8 MB. Escolha uma foto menor ou compactada.");
+      mostrarToast("⚠️ O arquivo excede 8 MB. Escolha uma foto menor.", "alerta");
       evento.target.value = "";
       return;
     }
@@ -1543,6 +1893,7 @@
     document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
 
     renderizarResumoTerreno();
+    atualizarSugestoesRapidas();
 
     const selEtapa = document.getElementById("etapa");
     const selFiltroEtapa = document.getElementById("filtroEtapa");
@@ -1619,7 +1970,45 @@
   function marcarEtapaConcluida(nomeEtapa, novoEstado) {
     mostrarLoader(true, novoEstado ? "Marcando etapa como concluída..." : "Reabrindo etapa...");
     chamarBackend("alternarEtapaConcluida", { nomeEtapa, novoEstado })
-      .then(atualizarTela)
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast(novoEstado ? `✅ "${nomeEtapa}" concluída!` : `🔄 "${nomeEtapa}" reaberta`);
+      })
+      .catch(tratarErro);
+  }
+
+  function abrirModalOrcamentoEtapa(nomeEtapaCodificado) {
+    const nomeEtapa = decodeURIComponent(nomeEtapaCodificado);
+    const etapaObj = (estado.etapas || []).find(item => item.nome === nomeEtapa);
+    const orcAtual = etapaObj ? Number(etapaObj.orcamento || 0) : 0;
+
+    document.getElementById("editOrcNomeEtapa").value = nomeEtapa;
+    document.getElementById("resumoOrcEtapaModal").innerHTML = `
+      <div><strong>Etapa:</strong> ${escapeHtml(nomeEtapa)}</div>
+      <div style="margin-top:4px;color:var(--muted);">Orçamento atual: <strong>${formatarMoeda(orcAtual)}</strong></div>
+    `;
+    definirValorFormatado(orcAtual, "inputNovoOrcamentoEtapa");
+    document.getElementById("modalEditarOrcamentoEtapa").style.display = "flex";
+    setTimeout(() => document.getElementById("inputNovoOrcamentoEtapa").focus(), 60);
+  }
+
+  function fecharModalOrcamentoEtapa() {
+    document.getElementById("modalEditarOrcamentoEtapa").style.display = "none";
+  }
+
+  function salvarOrcamentoEtapaModal() {
+    const nomeEtapa = document.getElementById("editOrcNomeEtapa").value;
+    const novoValor = obterValorNumericoCampo("inputNovoOrcamentoEtapa");
+    if (!nomeEtapa) return;
+
+    fecharModalOrcamentoEtapa();
+    mostrarLoader(true, "Atualizando orçamento da etapa...");
+
+    chamarBackend("salvarOrcamentoEtapa", { nomeEtapa: nomeEtapa, orcamento: novoValor })
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast(`✅ Orçamento de "${nomeEtapa}" atualizado!`);
+      })
       .catch(tratarErro);
   }
 
@@ -1668,8 +2057,10 @@
     const containerEtapas = document.getElementById("listaEtapas");
     containerEtapas.innerHTML = estado.etapas.map(e => {
       const gasto = gastoPorEtapa[e.nome] || 0;
-      const pct = e.orcamento > 0 ? Math.min((gasto / e.orcamento) * 100, 100) : 0;
+      const pctReal = e.orcamento > 0 ? Math.round((gasto / e.orcamento) * 100) : 0;
+      const pctBarra = e.orcamento > 0 ? Math.min((gasto / e.orcamento) * 100, 100) : 0;
       const estourou = gasto > e.orcamento && e.orcamento > 0;
+      const diferenca = e.orcamento - gasto;
       const temBotao = etapaTemBotaoConcluir(e.nome);
       const concluida = temBotao && Boolean(e.concluida);
       const nomeEscapado = escapeHtml(e.nome);
@@ -1685,17 +2076,38 @@
           </button>`
         : "";
 
+      let statusOrcamentoHtml = "";
+      let pctTexto = "";
+      if (e.orcamento > 0) {
+        pctTexto = `${pctReal}% do orçado`;
+        if (estourou) {
+          statusOrcamentoHtml = `<span class="text-danger">Excedeu: +${formatarMoeda(Math.abs(diferenca))}</span>`;
+        } else {
+          statusOrcamentoHtml = `<span class="text-success">Sobra: ${formatarMoeda(diferenca)}</span>`;
+        }
+      } else {
+        pctTexto = gasto > 0 ? "Sem orçamento definido" : "Sem orçamento / sem gastos";
+        statusOrcamentoHtml = `<span style="color:var(--muted);">—</span>`;
+      }
+
       return `
-        <div class="etapa-item ${concluida ? "concluida" : ""}">
+        <div class="etapa-item ${concluida ? "concluida" : ""} ${estourou ? "estourada" : ""}">
           <div class="etapa-header">
             <div class="etapa-titulo-wrap">
               ${botaoConcluirHtml}
               <strong>${nomeEscapado}</strong>
             </div>
-            <span>${formatarMoeda(gasto)} / ${formatarMoeda(e.orcamento)}</span>
+            <div class="etapa-valores-wrap">
+              <span>${formatarMoeda(gasto)} / ${formatarMoeda(e.orcamento)}</span>
+              <button type="button" class="btn-edit-orc-etapa" title="Editar valor orçado" onclick="abrirModalOrcamentoEtapa('${nomeJs}')">✏️ Orçado</button>
+            </div>
           </div>
           <div class="progress-bg">
-            <div class="progress-fill ${estourou ? 'over' : ''}" style="width: ${pct}%"></div>
+            <div class="progress-fill ${estourou ? 'over' : ''}" style="width: ${pctBarra}%"></div>
+          </div>
+          <div class="etapa-sub-valores">
+            <span style="color:var(--muted);">${pctTexto}</span>
+            ${statusOrcamentoHtml}
           </div>
         </div>
       `;
@@ -1708,7 +2120,7 @@
     const valorNum = obterValorNumericoCampo("cotValor");
 
     if (!fornecedor || !descricao || valorNum <= 0) {
-      alert("Preencha o local/fornecedor, o que foi orçado e o valor.");
+      mostrarToast("⚠️ Preencha local, item orçado e valor.", "alerta");
       return;
     }
 
@@ -1728,25 +2140,82 @@
     document.getElementById("cotObs").value = "";
 
     chamarBackend("salvarCotacao", payload)
-      .then(atualizarTela)
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("✅ Orçamento registrado!");
+      })
       .catch(tratarErro);
+  }
+
+  function obterChaveComparacaoCotacao(cot) {
+    const etapaNorm = normalizarNomeEtapa(cot.etapaSugerida);
+    if (etapaNorm) return "etapa:" + etapaNorm;
+    const descNorm = normalizarNomeEtapa(cot.descricao);
+    return descNorm ? "desc:" + descNorm : "";
   }
 
   function renderizarCotacoes() {
     const lista = document.getElementById("listaCotacoes");
     const contador = document.getElementById("contadorCotacoes");
+    const resumoBar = document.getElementById("resumoCotacoesBar");
     const cotacoes = estado.cotacoes || [];
 
     contador.textContent = `${cotacoes.length} ${cotacoes.length === 1 ? "cotação" : "cotações"}`;
 
     if (cotacoes.length === 0) {
+      resumoBar.style.display = "none";
       lista.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px;font-size:0.88rem;">Nenhuma cotação cadastrada ainda.</div>`;
       return;
     }
 
+    const abertas = cotacoes.filter(c => c.status !== "Fechado" && Number(c.valor || 0) > 0);
+    if (abertas.length > 0) {
+      const somaAbertas = abertas.reduce((acc, c) => acc + Number(c.valor || 0), 0);
+      const menorGeral = Math.min(...abertas.map(c => Number(c.valor || 0)));
+      resumoBar.style.display = "flex";
+      document.getElementById("txtCotacoesAbertas").textContent =
+        `${abertas.length} ${abertas.length === 1 ? "cotação em aberto" : "cotações em aberto"}`;
+      document.getElementById("txtMenorCotacao").textContent = `Menor em aberto: ${formatarMoeda(menorGeral)}`;
+      document.getElementById("txtSomaCotacoesAbertas").textContent = `Total em aberto: ${formatarMoeda(somaAbertas)}`;
+    } else {
+      resumoBar.style.display = "none";
+    }
+
+    const gruposComparacao = {};
+    abertas.forEach(c => {
+      const chave = obterChaveComparacaoCotacao(c);
+      if (!chave) return;
+      if (!gruposComparacao[chave]) gruposComparacao[chave] = [];
+      gruposComparacao[chave].push(Number(c.valor || 0));
+    });
+
+    const menorPorGrupo = {};
+    Object.entries(gruposComparacao).forEach(([chave, valores]) => {
+      if (valores.length >= 2) {
+        menorPorGrupo[chave] = Math.min(...valores);
+      }
+    });
+
     lista.innerHTML = cotacoes.map(c => {
       const dataBR = c.data ? c.data.split("-").reverse().join("/") : "-";
       const estaFechado = c.status === "Fechado";
+      const valorAtual = Number(c.valor || 0);
+      const chaveGrupo = !estaFechado ? obterChaveComparacaoCotacao(c) : "";
+      const menorGrupo = chaveGrupo && typeof menorPorGrupo[chaveGrupo] === "number" ? menorPorGrupo[chaveGrupo] : null;
+
+      let seloComparativoHtml = "";
+      let isMenorOpcao = false;
+      if (menorGrupo !== null && valorAtual > 0) {
+        if (Math.abs(valorAtual - menorGrupo) < 0.01) {
+          isMenorOpcao = true;
+          seloComparativoHtml = `<span class="badge-melhor">🏆 Menor preço</span>`;
+        } else {
+          const diffReais = valorAtual - menorGrupo;
+          const diffPct = Math.round((diffReais / menorGrupo) * 100);
+          seloComparativoHtml = `<span class="badge-diff">+${formatarMoeda(diffReais)} (+${diffPct}%)</span>`;
+        }
+      }
+
       const badgeHtml = estaFechado
         ? `<span class="badge badge-pago">✅ Fechado</span>`
         : `<span class="badge badge-pendente">📋 Em aberto</span>`;
@@ -1755,11 +2224,20 @@
         ? `<span style="font-size:0.78rem;color:#166534;font-weight:700;">Lançado nos gastos</span>`
         : `<button type="button" class="btn-fechar-cot" onclick="abrirModalFecharCotacao('${escapeHtml(c.id)}')">✅ Fechar e Lançar</button>`;
 
+      const cardClasses = [
+        "cotacao-card",
+        estaFechado ? "fechado" : "",
+        !estaFechado && isMenorOpcao ? "melhor-opcao" : ""
+      ].filter(Boolean).join(" ");
+
       return `
-        <div class="cotacao-card ${estaFechado ? "fechado" : ""}">
+        <div class="${cardClasses}">
           <div class="cotacao-top">
             <div>
-              <div class="cotacao-local">${escapeHtml(c.fornecedor)}</div>
+              <div class="cotacao-local">
+                <span>${escapeHtml(c.fornecedor)}</span>
+                ${seloComparativoHtml}
+              </div>
               <div class="cotacao-desc">${escapeHtml(c.descricao)}</div>
             </div>
             <div class="cotacao-valor">${formatarMoeda(c.valor)}</div>
@@ -1771,7 +2249,7 @@
             ${badgeHtml}
             <div class="tx-btns">
               ${acaoFecharHtml}
-              <button type="button" class="icon-action" onclick="apagarCotacao('${escapeHtml(c.id)}')">🗑️ Excluir</button>
+              <button type="button" class="icon-action" onclick="solicitarExclusaoCotacao('${escapeHtml(c.id)}')">🗑️ Excluir</button>
             </div>
           </div>
         </div>
@@ -1813,11 +2291,11 @@
     const valorNum = obterValorNumericoCampo("fecharValor");
 
     if (!etapa) {
-      alert("Escolha em qual etapa da obra o orçamento vai entrar.");
+      mostrarToast("⚠️ Escolha em qual etapa da obra vai entrar.", "alerta");
       return;
     }
     if (valorNum <= 0) {
-      alert("Informe um valor válido.");
+      mostrarToast("⚠️ Informe um valor válido.", "alerta");
       return;
     }
 
@@ -1835,16 +2313,75 @@
     mostrarLoader(true, "Lançando orçamento fechado nos gastos...");
 
     chamarBackend("fecharCotacaoELancarGasto", payload)
-      .then(atualizarTela)
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("✅ Orçamento fechado e lançado nos gastos!");
+      })
       .catch(tratarErro);
   }
 
-  function apagarCotacao(id) {
-    if (!confirm("Deseja realmente excluir esta cotação?")) return;
-    mostrarLoader(true, "Excluindo cotação...");
-    chamarBackend("excluirCotacao", id)
-      .then(atualizarTela)
-      .catch(tratarErro);
+  function solicitarExclusaoCotacao(id) {
+    const cot = (estado.cotacoes || []).find(item => String(item.id) === String(id));
+    exclusaoPendente = { tipo: "cotacao", id: id };
+
+    document.getElementById("tituloModalExclusao").textContent = "🗑️ Excluir Cotação";
+    document.getElementById("detalhesModalExclusao").innerHTML = cot
+      ? `<div><strong>Local:</strong> ${escapeHtml(cot.fornecedor)}</div>
+         <div><strong>Item:</strong> ${escapeHtml(cot.descricao)}</div>
+         <div><strong>Valor:</strong> ${formatarMoeda(cot.valor)}</div>`
+      : `Deseja excluir esta cotação?`;
+
+    document.getElementById("modalConfirmarExclusao").style.display = "flex";
+  }
+
+  function solicitarExclusaoLancamento(id) {
+    const item = (estado.lancamentos || []).find(l => String(l.id) === String(id));
+    exclusaoPendente = { tipo: "lancamento", id: id };
+
+    document.getElementById("tituloModalExclusao").textContent = "🗑️ Excluir Lançamento";
+    document.getElementById("detalhesModalExclusao").innerHTML = item
+      ? `<div><strong>Item:</strong> ${escapeHtml(item.descricao)}</div>
+         <div><strong>Etapa:</strong> ${escapeHtml(item.etapa)}</div>
+         <div><strong>Valor:</strong> ${formatarMoeda(item.valor)}</div>`
+      : `Deseja excluir este lançamento?`;
+
+    document.getElementById("modalConfirmarExclusao").style.display = "flex";
+  }
+
+  function fecharModalExclusao() {
+    exclusaoPendente = null;
+    document.getElementById("modalConfirmarExclusao").style.display = "none";
+  }
+
+  function executarExclusaoConfirmada() {
+    if (!exclusaoPendente) return;
+    const { tipo, id } = exclusaoPendente;
+    fecharModalExclusao();
+
+    if (tipo === "cotacao") {
+      mostrarLoader(true, "Excluindo cotação...");
+      chamarBackend("excluirCotacao", id)
+        .then(dados => {
+          atualizarTela(dados);
+          mostrarToast("🗑️ Cotação excluída");
+        })
+        .catch(tratarErro);
+    } else {
+      mostrarLoader(true, "Excluindo lançamento...");
+      chamarBackend("excluirLancamento", id)
+        .then(dados => {
+          atualizarTela(dados);
+          mostrarToast("🗑️ Lançamento excluído");
+        })
+        .catch(tratarErro);
+    }
+  }
+
+  function limparFiltrosHistorico() {
+    document.getElementById("filtroBusca").value = "";
+    document.getElementById("filtroEtapa").value = "";
+    document.getElementById("filtroStatus").value = "";
+    renderizarTabela();
   }
 
   function renderizarTabela() {
@@ -1852,12 +2389,31 @@
     const fEtapa = document.getElementById("filtroEtapa").value;
     const fStatus = document.getElementById("filtroStatus").value;
 
+    const temFiltroAtivo = Boolean(busca || fEtapa || fStatus);
+    const btnLimpar = document.getElementById("btnLimparFiltros");
+    if (btnLimpar) btnLimpar.style.display = temFiltroAtivo ? "inline-block" : "none";
+
     const filtrados = estado.lancamentos.filter(l => {
       const matchTexto = l.descricao.toLowerCase().includes(busca) || l.fornecedor.toLowerCase().includes(busca);
       const matchEtapa = !fEtapa || l.etapa === fEtapa;
       const matchStatus = !fStatus || l.status === fStatus;
       return matchTexto && matchEtapa && matchStatus;
     });
+
+    let somaPago = 0;
+    let somaPendente = 0;
+    filtrados.forEach(item => {
+      const val = Number(item.valor || 0);
+      if (item.status === "Pago") somaPago += val;
+      else somaPendente += val;
+    });
+    const somaTotal = somaPago + somaPendente;
+
+    document.getElementById("txtQtdFiltrada").textContent =
+      `${filtrados.length} ${filtrados.length === 1 ? "lançamento exibido" : "lançamentos exibidos"}`;
+    document.getElementById("txtPagoFiltrado").textContent = `Pago: ${formatarMoeda(somaPago)}`;
+    document.getElementById("txtPendenteFiltrado").textContent = `Pendente: ${formatarMoeda(somaPendente)}`;
+    document.getElementById("txtTotalFiltrado").textContent = `Total: ${formatarMoeda(somaTotal)}`;
 
     const tbody = document.getElementById("tabelaCorpo");
     const mobileList = document.getElementById("listaMobile");
@@ -1891,7 +2447,7 @@
           <td>${anexoHtml}</td>
           <td>
             <button class="action-btn" title="Editar" onclick="editarItem('${itemCodificado}')">✏️</button>
-            <button class="action-btn" title="Excluir" onclick="apagarItem('${escapeHtml(l.id)}')">🗑️</button>
+            <button class="action-btn" title="Excluir" onclick="solicitarExclusaoLancamento('${escapeHtml(l.id)}')">🗑️</button>
           </td>
         </tr>
       `;
@@ -1925,7 +2481,7 @@
             <div class="tx-btns">
               ${anexoMobileHtml}
               <button type="button" class="icon-action" onclick="editarItem('${itemCodificado}')">✏️ Editar</button>
-              <button type="button" class="icon-action" onclick="apagarItem('${escapeHtml(l.id)}')">🗑️ Excluir</button>
+              <button type="button" class="icon-action" onclick="solicitarExclusaoLancamento('${escapeHtml(l.id)}')">🗑️ Excluir</button>
             </div>
           </div>
         </div>
@@ -1937,10 +2493,11 @@
     const descricao = document.getElementById("descricao").value.trim();
     const valorNum = obterValorNumericoCampo("valor");
     if (!descricao || valorNum <= 0) {
-      alert("Preencha pelo menos a descrição e um valor maior que zero.");
+      mostrarToast("⚠️ Preencha a descrição e um valor maior que zero.", "alerta");
       return;
     }
 
+    const editando = Boolean(document.getElementById("editId").value);
     const payload = {
       id: document.getElementById("editId").value,
       data: document.getElementById("data").value,
@@ -1967,7 +2524,10 @@
     limparFormulario();
 
     chamarBackend("salvarLancamento", payload)
-      .then(atualizarTela)
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast(editando ? "✅ Lançamento atualizado!" : "✅ Gasto salvo com sucesso!");
+      })
       .catch(tratarErro);
   }
 
@@ -2014,17 +2574,12 @@
   }
 
   function trocarStatus(id) {
-    mostrarLoader(true);
+    mostrarLoader(true, "Atualizando status...");
     chamarBackend("alternarStatus", id)
-      .then(atualizarTela)
-      .catch(tratarErro);
-  }
-
-  function apagarItem(id) {
-    if (!confirm("Deseja realmente excluir este lançamento?")) return;
-    mostrarLoader(true);
-    chamarBackend("excluirLancamento", id)
-      .then(atualizarTela)
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("✅ Status atualizado!");
+      })
       .catch(tratarErro);
   }
 </script>
