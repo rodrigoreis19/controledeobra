@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Controle de Gastos - Obra</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-h) + 24px);
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-sheet, .btn-folder {
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-sheet { background: #10b981; }
+    .btn-folder { background: #334155; }
+
+    .container {
+      max-width: 1000px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+
+    .terreno-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .terreno-resumo {
+      font-size: 0.85rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .terreno-pill {
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline-sm {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .kpi-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-value { font-size: 1.35rem; }
+    }
+
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-collapsible-header {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .panel-collapsible-header:hover {
+      color: var(--accent);
+    }
+
+    .panel.minimizado .panel-collapsible-header {
+      margin-bottom: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .panel.minimizado .panel-collapsible-body {
+      display: none;
+    }
+
+    .toggle-pill {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .obra-progresso-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .obra-progresso-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .obra-progresso-pct {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .progress-obra-bg {
+      background: #e2e8f0;
+      height: 14px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-obra-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.35s ease;
+    }
+
+    .etapa-item {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .etapa-item.concluida {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .etapa-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .etapa-titulo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-check-etapa {
+      min-height: 28px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-check-etapa.ativo {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .progress-bg {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .progress-fill.over { background: var(--danger); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .helper-inline {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .money-prefix {
+      position: absolute;
+      left: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .money-input-wrap input {
+      width: 100%;
+      padding-left: 42px;
+      font-weight: 700;
+    }
+
+    input, select {
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="file"] {
+      padding: 8px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .anexo-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .anexo-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .anexo-preview img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .anexo-nome {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-limpar-anexo {
+      background: #fee2e2;
+      color: #991b1b;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .quick-values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 4px;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn:active { background: #dbeafe; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .seg-btn.active-pago {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .seg-btn.active-pendente {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: #78350f;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+      min-height: 50px;
+      border-radius: 10px;
+      font-size: 1rem;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:active {
+      background: var(--accent-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .btn-fechar-cot {
+      background: var(--success);
+      color: #fff;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .cotacao-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cotacao-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cotacao-card.fechado {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .cotacao-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cotacao-local {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .cotacao-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .cotacao-valor {
+      font-weight: 800;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .cotacao-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cotacao-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .filters {
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 10px;
+      }
+    }
+
+    .mobile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tx-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .tx-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tx-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tx-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .icon-action, .anexo-link {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .anexo-link {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .table-wrap { display: none; overflow-x: auto; }
+
+    @media (min-width: 768px) {
+      .mobile-list { display: none; }
+      .table-wrap { display: block; }
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+
+    .badge {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+    .badge-pago { background: var(--success-bg); color: #166534; }
+    .badge-pendente { background: var(--warning-bg); color: #92400e; }
+
+    .action-btn {
+      background: none;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 34px;
+    }
+    .action-btn:hover { color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 120;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 2px;
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.08rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    @media (min-width: 900px) {
+      body { padding-bottom: 32px; }
+      .bottom-nav { display: none; }
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader">Carregando dados da obra...</div>
+
+<header>
+  <h1>🏗️ Controle de Obra</h1>
+  <div class="header-actions">
+    <a id="linkPasta" href="#" target="_blank" class="btn-folder">📁 Comprovantes</a>
+    <a id="linkPlanilha" href="#" target="_blank" class="btn-sheet">📊 Planilha</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Resumo do Terreno e Metragens -->
+  <div id="secTerrenoBanner" class="terreno-banner">
+    <div class="terreno-resumo" id="resumoTerrenoTexto">
+      <span class="terreno-pill">📐 Terreno: não informado</span>
+    </div>
+    <button type="button" class="btn-outline-sm" onclick="alternarCardTerreno()">📐 Editar Terreno / Metragem</button>
+  </div>
+
+  <!-- Painel de Dados do Terreno e Metragens -->
+  <div id="painelTerreno" class="panel" style="display:none;">
+    <h2>📐 Tamanho do Terreno e Metragens</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="terrenoTamanhoM2">Tamanho Total do Terreno (m²)</label>
+        <input type="number" id="terrenoTamanhoM2" inputmode="decimal" step="0.01" placeholder="Ex: 180" oninput="calcularAreaPorDimensoes()">
+      </div>
+      <div class="form-group">
+        <label for="terrenoAreaConstruidaM2">Área Construída / Prevista (m²)</label>
+        <input type="number" id="terrenoAreaConstruidaM2" inputmode="decimal" step="0.01" placeholder="Ex: 65">
+      </div>
+      <div class="form-group">
+        <label for="terrenoFrenteM">Frente (m)</label>
+        <input type="number" id="terrenoFrenteM" inputmode="decimal" step="0.01" placeholder="Ex: 10" oninput="calcularAreaPorDimensoes()">
+      </div>
+      <div class="form-group">
+        <label for="terrenoFundoM">Fundo / Comprimento (m)</label>
+        <input type="number" id="terrenoFundoM" inputmode="decimal" step="0.01" placeholder="Ex: 18" oninput="calcularAreaPorDimensoes()">
+      </div>
+      <div class="form-group full">
+        <label for="terrenoObs">Observações do Terreno (lote, quadra, matrícula...)</label>
+        <input type="text" id="terrenoObs" placeholder="Ex: Lote 09, Quadra 50, Matrícula 22.893">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="salvarInfoTerreno()">💾 Salvar Medidas do Terreno</button>
+      <button type="button" class="btn-secondary" onclick="alternarCardTerreno(false)">Fechar</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div id="secResumo" class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Progresso da Obra</div>
+      <div class="kpi-value text-success" id="kpiProgressoObra">0%</div>
+      <div class="kpi-sub" id="kpiProgressoObraSub">0 de 0 etapas concluídas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Total Já Pago</div>
+      <div class="kpi-value text-success" id="kpiPago">R$ 0,00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Pendente a Pagar</div>
+      <div class="kpi-value text-warning" id="kpiPendente">R$ 0,00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Custo Total</div>
+      <div class="kpi-value" id="kpiTotal">R$ 0,00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Saldo Orçamento</div>
+      <div class="kpi-value" id="kpiSaldo">R$ 0,00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Custo Pago / m²</div>
+      <div class="kpi-value text-success" id="kpiPagoM2">—</div>
+      <div class="kpi-sub" id="kpiPagoM2Base">Informe área ou terreno</div>
+    </div>
+  </div>
+
+  <!-- Formulário de Lançamento Rápido -->
+  <div id="secLancamento" class="panel">
+    <h2 id="formTitulo">Novo Gasto Rápido</h2>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editComprovanteUrl">
+    <input type="hidden" id="status" value="Pago">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="valor">Valor (R$)</label>
+        <div class="money-input-wrap">
+          <span class="money-prefix">R$</span>
+          <input type="text" id="valor" inputmode="numeric" placeholder="0,00" oninput="aoDigitarValor(event, 'valor')">
+        </div>
+        <span class="helper-inline">Digite os números em sequência (ex: 181397 → 1.813,97)</span>
+        <div class="quick-values">
+          <button type="button" class="chip-btn" onclick="somarValor(100)">+R$ 100</button>
+          <button type="button" class="chip-btn" onclick="somarValor(200)">+R$ 200</button>
+          <button type="button" class="chip-btn" onclick="somarValor(400)">+R$ 400</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="metragemM2">Metragem (m²) (opcional)</label>
+        <input type="number" id="metragemM2" inputmode="decimal" step="0.01" placeholder="Ex: 180 (terreno) ou 65 (área)" oninput="atualizarCustoPorM2()">
+        <span class="helper-inline" id="custoPorM2Preview">Informe a metragem para ver o valor por m²</span>
+      </div>
+
+      <div class="form-group">
+        <label>Status do Pagamento</label>
+        <div class="segmented">
+          <button type="button" id="btnStatusPago" class="seg-btn active-pago" onclick="definirStatus('Pago')">✅ Pago</button>
+          <button type="button" id="btnStatusPendente" class="seg-btn" onclick="definirStatus('Pendente')">⏳ Pendente</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="descricao">O que foi comprado / serviço?</label>
+        <input type="text" id="descricao" placeholder="Ex: Terreno, 20 sacos de cimento, diária...">
+      </div>
+
+      <div class="form-group">
+        <label for="etapa">Etapa da Obra</label>
+        <select id="etapa"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="fornecedor">Loja / Depósito / Prestador</label>
+        <input type="text" id="fornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro">
+      </div>
+
+      <div class="form-group">
+        <label for="pagamento">Forma de Pagamento</label>
+        <select id="pagamento"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="data">Data</label>
+        <input type="date" id="data">
+      </div>
+
+      <div class="form-group full">
+        <label for="observacoes">Observação (opcional)</label>
+        <input type="text" id="observacoes" placeholder="Nota fiscal, matrícula, entrega, parcela...">
+      </div>
+
+      <div class="form-group full">
+        <label for="arquivoComprovante">Foto ou PDF da Nota / Recibo (opcional)</label>
+        <input type="file" id="arquivoComprovante" accept="image/*,application/pdf" onchange="processarArquivo(event)">
+        <div id="boxAnexo" class="anexo-box" style="display:none;">
+          <div class="anexo-preview">
+            <img id="imgPreviewAnexo" src="" alt="Prévia" style="display:none;">
+            <span id="txtNomeAnexo" class="anexo-nome"></span>
+          </div>
+          <button type="button" class="btn-limpar-anexo" onclick="limparAnexo()">Remover</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="enviarFormulario()">💾 Salvar Gasto</button>
+      <button type="button" class="btn-secondary" id="btnCancelar" style="display:none" onclick="limparFormulario()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Card / Painel de Orçamentos (Cotações de Locais) -->
+  <div id="secOrcamentos" class="panel">
+    <h2 class="panel-collapsible-header" onclick="alternarPainelOrcamentos()" role="button" tabindex="0" aria-expanded="true">
+      <span>📋 Orçamentos / Cotações de Locais</span>
+      <span style="display:inline-flex;align-items:center;gap:8px;">
+        <span id="contadorCotacoes" style="font-size:0.8rem;color:var(--muted);font-weight:700;">0 cotações</span>
+        <span id="toggleOrcamentosIcon" class="toggle-pill">▲ Minimizar</span>
+      </span>
+    </h2>
+
+    <div class="panel-collapsible-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="cotFornecedor">Local / Loja / Prestador</label>
+          <input type="text" id="cotFornecedor" placeholder="Ex: Depósito Central, Casa do Construtor...">
+        </div>
+
+        <div class="form-group">
+          <label for="cotValor">Valor do Orçamento (R$)</label>
+          <div class="money-input-wrap">
+            <span class="money-prefix">R$</span>
+            <input type="text" id="cotValor" inputmode="numeric" placeholder="0,00" oninput="aoDigitarValor(event, 'cotValor')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cotDescricao">O que foi orçado?</label>
+          <input type="text" id="cotDescricao" placeholder="Ex: 50 sacos de cimento + ferro 8mm">
+        </div>
+
+        <div class="form-group">
+          <label for="cotEtapaSugerida">Etapa Sugerida (opcional)</label>
+          <select id="cotEtapaSugerida"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="cotData">Data da Cotação</label>
+          <input type="date" id="cotData">
+        </div>
+
+        <div class="form-group">
+          <label for="cotObs">Observações (opcional)</label>
+          <input type="text" id="cotObs" placeholder="Validade, entrega, parcelamento...">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="salvarNovaCotacao()">➕ Registrar Orçamento</button>
+      </div>
+
+      <div id="listaCotacoes" class="cotacao-list"></div>
+    </div>
+  </div>
+
+  <!-- Progresso por Etapa -->
+  <div id="secEtapas" class="panel">
+    <h2>🏗️ Andamento da Obra e Orçado x Realizado</h2>
+
+    <div class="obra-progresso-box">
+      <div class="obra-progresso-top">
+        <div>
+          <strong style="font-size:0.95rem;">Andamento Geral (0% a 100%)</strong>
+          <div id="textoResumoEtapasConcluidas" style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+            Marque abaixo as etapas que você já finalizou
+          </div>
+        </div>
+        <div class="obra-progresso-pct" id="pctObraGeral">0%</div>
+      </div>
+      <div class="progress-obra-bg">
+        <div class="progress-obra-fill" id="barraObraGeral" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div id="listaEtapas"></div>
+  </div>
+
+  <!-- Histórico de Gastos -->
+  <div id="secHistorico" class="panel">
+    <h2>Histórico de Lançamentos</h2>
+    <div class="filters">
+      <input type="text" id="filtroBusca" placeholder="Buscar item ou loja..." oninput="renderizarTabela()">
+      <select id="filtroEtapa" onchange="renderizarTabela()">
+        <option value="">Todas as Etapas</option>
+      </select>
+      <select id="filtroStatus" onchange="renderizarTabela()">
+        <option value="">Todos os Status</option>
+        <option value="Pago">Pago</option>
+        <option value="Pendente">Pendente</option>
+      </select>
+    </div>
+
+    <div id="listaMobile" class="mobile-list"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Item / Etapa</th>
+            <th>Metragem</th>
+            <th>Loja</th>
+            <th>Pagamento</th>
+            <th>Status</th>
+            <th>Valor</th>
+            <th>Anexo</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaCorpo"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal para Fechar Orçamento e Escolher Etapa -->
+<div id="modalFecharCotacao" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>✅ Fechar Orçamento e Lançar nos Gastos</h3>
+    <input type="hidden" id="fecharCotId">
+    <div id="resumoCotacaoModal" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.88rem;"></div>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="fecharEtapa">Em qual Etapa da Obra este gasto entra?</label>
+        <select id="fecharEtapa"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="fecharValor">Valor Final (R$)</label>
+        <div class="money-input-wrap">
+          <span class="money-prefix">R$</span>
+          <input type="text" id="fecharValor" inputmode="numeric" oninput="aoDigitarValor(event, 'fecharValor')">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="fecharStatus">Status do Pagamento</label>
+        <select id="fecharStatus">
+          <option value="Pago">Pago</option>
+          <option value="Pendente">Pendente</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fecharPagamento">Forma de Pagamento</label>
+        <select id="fecharPagamento"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="fecharData">Data do Lançamento</label>
+        <input type="date" id="fecharData">
+      </div>
+
+      <div class="form-group full">
+        <label for="fecharObs">Observação (opcional)</label>
+        <input type="text" id="fecharObs" placeholder="Detalhes do fechamento...">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="confirmarFechamentoCotacao()">💾 Confirmar e Lançar Gasto</button>
+      <button type="button" class="btn-secondary" onclick="fecharModalCotacao()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Navegação rápida">
+  <button type="button" id="navLancamento" class="nav-btn active" onclick="irParaSecao('secLancamento', 'navLancamento')">
+    <span class="ico">➕</span>
+    <span>Lançar</span>
+  </button>
+  <button type="button" id="navOrcamentos" class="nav-btn" onclick="irParaSecao('secOrcamentos', 'navOrcamentos')">
+    <span class="ico">📋</span>
+    <span>Orçamento</span>
+  </button>
+  <button type="button" id="navResumo" class="nav-btn" onclick="irParaSecao('secResumo', 'navResumo')">
+    <span class="ico">📊</span>
+    <span>Resumo</span>
+  </button>
+  <button type="button" id="navHistorico" class="nav-btn" onclick="irParaSecao('secHistorico', 'navHistorico')">
+    <span class="ico">🧾</span>
+    <span>Histórico</span>
+  </button>
+</nav>
+
+<script>
+  const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzrIFNadkIIYyfCAN0zDTu1tk6XuTy8UzFhcv8FiocgoFPZ4NxefNYJNpif09afkVdC/exec";
+
+  const MAX_BYTES_ANEXO = 8 * 1024 * 1024;
+  // Etapas transversais/contínuas que NÃO entram no cálculo de 0% a 100% da obra
+  // (Pintura e Esquadrias permanece INCLUÍDA no cálculo)
+  const ETAPAS_EXCLUIDAS_PERCENTUAL = [
+    "outros / imprevistos",
+    "locação de máquinas/ferramentas",
+    "locação de máquinas / ferramentas",
+    "locação",
+    "alimentação",
+    "mão de obra / empreita",
+    "mão de obra"
+  ];
+
+  // Etapas sem botão de "Concluir" no card de andamento
+  const ETAPAS_SEM_BOTAO_CONCLUIR = [
+    "outros / imprevistos",
+    "alimentação",
+    "locação de máquinas/ferramentas",
+    "locação de máquinas / ferramentas",
+    "mão de obra / empreita"
+  ];
+
+  let estado = {
+    etapas: [],
+    pagamentos: [],
+    lancamentos: [],
+    cotacoes: [],
+    planilhaUrl: "",
+    pastaComprovantesUrl: "",
+    dadosObra: {
+      tamanhoTerrenoM2: "",
+      frenteM: "",
+      fundoM: "",
+      areaConstruidaM2: "",
+      observacoesTerreno: ""
+    }
+  };
+  let anexoSelecionado = null;
+
+  const formatarMoeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const formatarNumeroBR = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatarM2 = (v) => {
+    const num = Number(v || 0);
+    return num > 0 ? num.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " m²" : "—";
+  };
+
+  function isAppsScriptSandbox() {
+    return typeof google !== "undefined" && google.script && typeof google.script.run !== "undefined";
+  }
+
+  function chamarBackend(acao, arg) {
+    return new Promise((resolve, reject) => {
+      if (isAppsScriptSandbox()) {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject);
+        if (typeof runner[acao] !== "function") {
+          reject(new Error(`Função "${acao}" não encontrada no Apps Script.`));
+          return;
+        }
+        if (typeof arg !== "undefined") {
+          runner[acao](arg);
+        } else {
+          runner[acao]();
+        }
+        return;
+      }
+
+      if (!APPS_SCRIPT_WEB_APP_URL) {
+        reject(new Error("Configure APPS_SCRIPT_WEB_APP_URL no index.html para usar no GitHub Pages."));
+        return;
+      }
+
+      const isLeitura = acao === "carregarDadosSistema";
+      const opcoesFetch = isLeitura
+        ? { method: "GET" }
+        : {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ acao, payload: arg })
+          };
+
+      const url = isLeitura
+        ? `${APPS_SCRIPT_WEB_APP_URL}${APPS_SCRIPT_WEB_APP_URL.includes("?") ? "&" : "?"}acao=carregarDadosSistema`
+        : APPS_SCRIPT_WEB_APP_URL;
+
+      fetch(url, opcoesFetch)
+        .then(res => {
+          if (!res.ok) throw new Error("Falha de rede ao comunicar com o servidor.");
+          return res.json();
+        })
+        .then(data => {
+          if (data && data.erro) {
+            reject(new Error(data.erro));
+          } else {
+            resolve(data);
+          }
+        })
+        .catch(reject);
+    });
+  }
+
+  function registrarServiceWorker() {
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http") && !isAppsScriptSandbox()) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  }
+
+  function obterValorNumericoCampo(inputId = "valor") {
+    const raw = String(document.getElementById(inputId).value || "");
+    const digitos = raw.replace(/\D/g, "");
+    if (!digitos) return 0;
+    return Number(digitos) / 100;
+  }
+
+  function definirValorFormatado(valorNum, inputId = "valor") {
+    const num = Number(valorNum || 0);
+    const campo = document.getElementById(inputId);
+    if (num <= 0) {
+      campo.value = "";
+      return;
+    }
+    campo.value = formatarNumeroBR(num);
+  }
+
+  function aoDigitarValor(evento, inputId = "valor") {
+    const campo = evento && evento.target ? evento.target : document.getElementById(inputId);
+    const digitos = String(campo.value || "").replace(/\D/g, "");
+    if (!digitos) {
+      campo.value = "";
+      if (inputId === "valor") atualizarCustoPorM2();
+      return;
+    }
+    const valorNum = Number(digitos) / 100;
+    campo.value = formatarNumeroBR(valorNum);
+    if (inputId === "valor") atualizarCustoPorM2();
+  }
+
+  function alternarPainelOrcamentos(forcarExpandir) {
+    const painel = document.getElementById("secOrcamentos");
+    const icone = document.getElementById("toggleOrcamentosIcon");
+    const header = painel.querySelector(".panel-collapsible-header");
+    const estaMinimizado = painel.classList.contains("minimizado");
+    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
+
+    if (expandir) {
+      painel.classList.remove("minimizado");
+      if (icone) icone.textContent = "▲ Minimizar";
+      if (header) header.setAttribute("aria-expanded", "true");
+    } else {
+      painel.classList.add("minimizado");
+      if (icone) icone.textContent = "▼ Expandir";
+      if (header) header.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  window.onload = () => {
+    registrarServiceWorker();
+
+    const hoje = new Date();
+    document.getElementById("data").valueAsDate = hoje;
+    document.getElementById("cotData").valueAsDate = hoje;
+    document.getElementById("fecharData").valueAsDate = hoje;
+    definirStatus("Pago");
+
+    // Inicia minimizado no PC (telas >= 768px) e expandido no celular
+    alternarPainelOrcamentos(window.innerWidth < 768);
+
+    chamarBackend("carregarDadosSistema")
+      .then(atualizarTela)
+      .catch(tratarErro);
+  };
+
+  function mostrarLoader(ativo, texto) {
+    const el = document.getElementById("loader");
+    el.textContent = texto || "Carregando dados da obra...";
+    el.style.display = ativo ? "flex" : "none";
+  }
+
+  function tratarErro(err) {
+    mostrarLoader(false);
+    alert("Erro: " + (err && err.message ? err.message : err));
+  }
+
+  function escapeHtml(texto) {
+    return String(texto || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function alternarCardTerreno(forcarEstado) {
+    const painel = document.getElementById("painelTerreno");
+    const proximo = typeof forcarEstado === "boolean" ? forcarEstado : painel.style.display === "none";
+    painel.style.display = proximo ? "block" : "none";
+    if (proximo) {
+      preencherCamposTerreno();
+    }
+  }
+
+  function preencherCamposTerreno() {
+    const d = estado.dadosObra || {};
+    document.getElementById("terrenoTamanhoM2").value = d.tamanhoTerrenoM2 || "";
+    document.getElementById("terrenoAreaConstruidaM2").value = d.areaConstruidaM2 || "";
+    document.getElementById("terrenoFrenteM").value = d.frenteM || "";
+    document.getElementById("terrenoFundoM").value = d.fundoM || "";
+    document.getElementById("terrenoObs").value = d.observacoesTerreno || "";
+  }
+
+  function calcularAreaPorDimensoes() {
+    const frente = parseFloat(document.getElementById("terrenoFrenteM").value) || 0;
+    const fundo = parseFloat(document.getElementById("terrenoFundoM").value) || 0;
+    const campoArea = document.getElementById("terrenoTamanhoM2");
+    if (frente > 0 && fundo > 0 && !campoArea.dataset.manual) {
+      campoArea.value = (frente * fundo).toFixed(2).replace(/\.00$/, "");
+    }
+  }
+
+  function salvarInfoTerreno() {
+    const payload = {
+      tamanhoTerrenoM2: document.getElementById("terrenoTamanhoM2").value.trim(),
+      areaConstruidaM2: document.getElementById("terrenoAreaConstruidaM2").value.trim(),
+      frenteM: document.getElementById("terrenoFrenteM").value.trim(),
+      fundoM: document.getElementById("terrenoFundoM").value.trim(),
+      observacoesTerreno: document.getElementById("terrenoObs").value.trim()
+    };
+
+    mostrarLoader(true, "Salvando medidas do terreno...");
+    chamarBackend("salvarDadosObra", payload)
+      .then((dados) => {
+        alternarCardTerreno(false);
+        atualizarTela(dados);
+      })
+      .catch(tratarErro);
+  }
+
+  function renderizarResumoTerreno() {
+    const d = estado.dadosObra || {};
+    const pills = [];
+
+    if (d.tamanhoTerrenoM2) {
+      pills.push(`<span class="terreno-pill">📐 Terreno: ${escapeHtml(formatarM2(d.tamanhoTerrenoM2))}</span>`);
+    } else {
+      pills.push(`<span class="terreno-pill">📐 Terreno: não informado</span>`);
+    }
+
+    if (d.frenteM || d.fundoM) {
+      pills.push(`<span class="terreno-pill">📏 ${escapeHtml(d.frenteM || "?")}m x ${escapeHtml(d.fundoM || "?")}m</span>`);
+    }
+
+    if (d.areaConstruidaM2) {
+      pills.push(`<span class="terreno-pill">🏠 Área obra: ${escapeHtml(formatarM2(d.areaConstruidaM2))}</span>`);
+    }
+
+    if (d.observacoesTerreno) {
+      pills.push(`<span class="terreno-pill">📝 ${escapeHtml(d.observacoesTerreno)}</span>`);
+    }
+
+    document.getElementById("resumoTerrenoTexto").innerHTML = pills.join("");
+  }
+
+  function atualizarCustoPorM2() {
+    const valor = obterValorNumericoCampo("valor");
+    const metragem = parseFloat(document.getElementById("metragemM2").value) || 0;
+    const el = document.getElementById("custoPorM2Preview");
+
+    if (valor > 0 && metragem > 0) {
+      el.textContent = "Equivale a " + formatarMoeda(valor / metragem) + " por m²";
+    } else {
+      el.textContent = "Informe a metragem para ver o valor por m²";
+    }
+  }
+
+  function definirStatus(novoStatus) {
+    const statusFinal = novoStatus === "Pendente" ? "Pendente" : "Pago";
+    document.getElementById("status").value = statusFinal;
+    document.getElementById("btnStatusPago").className =
+      "seg-btn" + (statusFinal === "Pago" ? " active-pago" : "");
+    document.getElementById("btnStatusPendente").className =
+      "seg-btn" + (statusFinal === "Pendente" ? " active-pendente" : "");
+  }
+
+  function somarValor(quantia) {
+    const atual = obterValorNumericoCampo("valor");
+    definirValorFormatado(atual + quantia, "valor");
+    atualizarCustoPorM2();
+  }
+
+  function irParaSecao(secaoId, navId) {
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+    if (navId) document.getElementById(navId).classList.add("active");
+
+    if (secaoId === "secOrcamentos") {
+      alternarPainelOrcamentos(true);
+    }
+
+    const alvo = document.getElementById(secaoId);
+    if (alvo) {
+      const y = alvo.getBoundingClientRect().top + window.scrollY - 64;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  }
+
+  function processarArquivo(evento) {
+    const arquivo = evento.target.files && evento.target.files[0];
+    if (!arquivo) return;
+
+    if (arquivo.size > MAX_BYTES_ANEXO) {
+      alert("O arquivo excede o limite de 8 MB. Escolha uma foto menor ou compactada.");
+      evento.target.value = "";
+      return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = function(e) {
+      const dataUrl = String(e.target.result || "");
+      const partes = dataUrl.split(",");
+      if (partes.length !== 2) return;
+
+      anexoSelecionado = {
+        nomeOriginal: arquivo.name,
+        mimeType: arquivo.type || "application/octet-stream",
+        base64: partes[1],
+        dataUrl: dataUrl
+      };
+
+      renderizarBoxAnexo();
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  function renderizarBoxAnexo() {
+    const box = document.getElementById("boxAnexo");
+    const img = document.getElementById("imgPreviewAnexo");
+    const txt = document.getElementById("txtNomeAnexo");
+    const urlExistente = document.getElementById("editComprovanteUrl").value;
+
+    if (anexoSelecionado) {
+      box.style.display = "flex";
+      txt.textContent = anexoSelecionado.nomeOriginal;
+      if (anexoSelecionado.mimeType.startsWith("image/") && anexoSelecionado.dataUrl) {
+        img.src = anexoSelecionado.dataUrl;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    } else if (urlExistente) {
+      box.style.display = "flex";
+      img.style.display = "none";
+      txt.textContent = "Comprovante já salvo no Drive";
+    } else {
+      box.style.display = "none";
+      img.style.display = "none";
+      txt.textContent = "";
+    }
+  }
+
+  function limparAnexo() {
+    anexoSelecionado = null;
+    document.getElementById("arquivoComprovante").value = "";
+    document.getElementById("editComprovanteUrl").value = "";
+    renderizarBoxAnexo();
+  }
+
+  function atualizarTela(dados) {
+    estado = dados;
+    estado.cotacoes = Array.isArray(dados.cotacoes) ? dados.cotacoes : [];
+
+    document.getElementById("linkPlanilha").href = estado.planilhaUrl || "#";
+    document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
+
+    renderizarResumoTerreno();
+
+    const selEtapa = document.getElementById("etapa");
+    const selFiltroEtapa = document.getElementById("filtroEtapa");
+    const selCotEtapa = document.getElementById("cotEtapaSugerida");
+    const selFecharEtapa = document.getElementById("fecharEtapa");
+
+    const etapaAtual = selEtapa.value;
+    const filtroAtual = selFiltroEtapa.value;
+    const cotEtapaAtual = selCotEtapa.value;
+
+    const opcoesEtapas = estado.etapas.map(e => `<option value="${escapeHtml(e.nome)}">${escapeHtml(e.nome)}</option>`).join("");
+    selEtapa.innerHTML = opcoesEtapas;
+    selFiltroEtapa.innerHTML = `<option value="">Todas as Etapas</option>` + opcoesEtapas;
+    selCotEtapa.innerHTML = `<option value="">Definir ao fechar...</option>` + opcoesEtapas;
+    selFecharEtapa.innerHTML = opcoesEtapas;
+
+    if (etapaAtual) selEtapa.value = etapaAtual;
+    if (filtroAtual) selFiltroEtapa.value = filtroAtual;
+    if (cotEtapaAtual) selCotEtapa.value = cotEtapaAtual;
+
+    const selPag = document.getElementById("pagamento");
+    const selFecharPag = document.getElementById("fecharPagamento");
+    const pagAtual = selPag.value;
+    const opcoesPag = estado.pagamentos.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    selPag.innerHTML = opcoesPag;
+    selFecharPag.innerHTML = opcoesPag;
+    if (pagAtual) selPag.value = pagAtual;
+
+    calcularKPIsEEtapas();
+    renderizarCotacoes();
+    renderizarTabela();
+    mostrarLoader(false);
+  }
+
+  function obterMetragemBase() {
+    const d = estado.dadosObra || {};
+    const areaConstruida = parseFloat(d.areaConstruidaM2) || 0;
+    const tamanhoTerreno = parseFloat(d.tamanhoTerrenoM2) || 0;
+
+    if (areaConstruida > 0) {
+      return { m2: areaConstruida, rotulo: `Área obra: ${formatarM2(areaConstruida)}` };
+    }
+    if (tamanhoTerreno > 0) {
+      return { m2: tamanhoTerreno, rotulo: `Terreno: ${formatarM2(tamanhoTerreno)}` };
+    }
+    return { m2: 0, rotulo: "Informe área ou terreno" };
+  }
+
+  function normalizarNomeEtapa(nomeEtapa) {
+    return String(nomeEtapa || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function etapaContaNoPercentual(nomeEtapa) {
+    const normalizado = normalizarNomeEtapa(nomeEtapa);
+    if (!normalizado) return false;
+    return !ETAPAS_EXCLUIDAS_PERCENTUAL.some(termo => normalizado === termo || normalizado.includes(termo));
+  }
+
+  function etapaTemBotaoConcluir(nomeEtapa) {
+    const normalizado = normalizarNomeEtapa(nomeEtapa);
+    if (!normalizado) return false;
+    return !ETAPAS_SEM_BOTAO_CONCLUIR.includes(normalizado);
+  }
+
+  function calcularPercentualObra() {
+    const etapas = (estado.etapas || []).filter(e => etapaContaNoPercentual(e.nome));
+    if (etapas.length === 0) return { pct: 0, concluidas: 0, total: 0 };
+
+    const concluidas = etapas.filter(e => Boolean(e.concluida)).length;
+    const pct = Math.round((concluidas / etapas.length) * 100);
+    return { pct, concluidas, total: etapas.length };
+  }
+
+  function marcarEtapaConcluida(nomeEtapa, novoEstado) {
+    mostrarLoader(true, novoEstado ? "Marcando etapa como concluída..." : "Reabrindo etapa...");
+    chamarBackend("alternarEtapaConcluida", { nomeEtapa, novoEstado })
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function calcularKPIsEEtapas() {
+    let pago = 0, pendente = 0;
+    const gastoPorEtapa = {};
+
+    estado.lancamentos.forEach(l => {
+      if (l.status === "Pago") pago += l.valor;
+      else pendente += l.valor;
+      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + l.valor;
+    });
+
+    const totalGasto = pago + pendente;
+    const orcamentoTotal = estado.etapas.reduce((acc, e) => acc + e.orcamento, 0);
+    const saldo = orcamentoTotal - totalGasto;
+
+    document.getElementById("kpiPago").textContent = formatarMoeda(pago);
+    document.getElementById("kpiPendente").textContent = formatarMoeda(pendente);
+    document.getElementById("kpiTotal").textContent = formatarMoeda(totalGasto);
+
+    const elSaldo = document.getElementById("kpiSaldo");
+    elSaldo.textContent = formatarMoeda(saldo);
+    elSaldo.className = "kpi-value " + (saldo >= 0 ? "text-success" : "text-danger");
+
+    const prog = calcularPercentualObra();
+    document.getElementById("kpiProgressoObra").textContent = prog.pct + "%";
+    document.getElementById("kpiProgressoObraSub").textContent = `${prog.concluidas} de ${prog.total} etapas concluídas`;
+    document.getElementById("pctObraGeral").textContent = prog.pct + "%";
+    document.getElementById("barraObraGeral").style.width = prog.pct + "%";
+    document.getElementById("textoResumoEtapasConcluidas").textContent =
+      `${prog.concluidas} de ${prog.total} etapas concluídas (inclui pintura e esquadrias; exclui mão de obra, locação, alimentação e imprevistos)`;
+
+    const baseM2 = obterMetragemBase();
+    const elPagoM2 = document.getElementById("kpiPagoM2");
+    const elPagoM2Base = document.getElementById("kpiPagoM2Base");
+
+    if (baseM2.m2 > 0) {
+      elPagoM2.textContent = formatarMoeda(pago / baseM2.m2) + "/m²";
+      elPagoM2Base.textContent = baseM2.rotulo;
+    } else {
+      elPagoM2.textContent = "—";
+      elPagoM2Base.textContent = baseM2.rotulo;
+    }
+
+    const containerEtapas = document.getElementById("listaEtapas");
+    containerEtapas.innerHTML = estado.etapas.map(e => {
+      const gasto = gastoPorEtapa[e.nome] || 0;
+      const pct = e.orcamento > 0 ? Math.min((gasto / e.orcamento) * 100, 100) : 0;
+      const estourou = gasto > e.orcamento && e.orcamento > 0;
+      const temBotao = etapaTemBotaoConcluir(e.nome);
+      const concluida = temBotao && Boolean(e.concluida);
+      const nomeEscapado = escapeHtml(e.nome);
+      const nomeJs = encodeURIComponent(e.nome);
+
+      const botaoConcluirHtml = temBotao
+        ? `<button
+            type="button"
+            class="btn-check-etapa ${concluida ? "ativo" : ""}"
+            onclick="marcarEtapaConcluida(decodeURIComponent('${nomeJs}'), ${!concluida})"
+          >
+            ${concluida ? "✅ Concluída" : "⬜ Concluir"}
+          </button>`
+        : "";
+
+      return `
+        <div class="etapa-item ${concluida ? "concluida" : ""}">
+          <div class="etapa-header">
+            <div class="etapa-titulo-wrap">
+              ${botaoConcluirHtml}
+              <strong>${nomeEscapado}</strong>
+            </div>
+            <span>${formatarMoeda(gasto)} / ${formatarMoeda(e.orcamento)}</span>
+          </div>
+          <div class="progress-bg">
+            <div class="progress-fill ${estourou ? 'over' : ''}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function salvarNovaCotacao() {
+    const fornecedor = document.getElementById("cotFornecedor").value.trim();
+    const descricao = document.getElementById("cotDescricao").value.trim();
+    const valorNum = obterValorNumericoCampo("cotValor");
+
+    if (!fornecedor || !descricao || valorNum <= 0) {
+      alert("Preencha o local/fornecedor, o que foi orçado e o valor.");
+      return;
+    }
+
+    const payload = {
+      fornecedor: fornecedor,
+      descricao: descricao,
+      valor: valorNum,
+      etapaSugerida: document.getElementById("cotEtapaSugerida").value,
+      data: document.getElementById("cotData").value,
+      observacoes: document.getElementById("cotObs").value.trim()
+    };
+
+    mostrarLoader(true, "Salvando orçamento...");
+    document.getElementById("cotFornecedor").value = "";
+    document.getElementById("cotDescricao").value = "";
+    definirValorFormatado(0, "cotValor");
+    document.getElementById("cotObs").value = "";
+
+    chamarBackend("salvarCotacao", payload)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function renderizarCotacoes() {
+    const lista = document.getElementById("listaCotacoes");
+    const contador = document.getElementById("contadorCotacoes");
+    const cotacoes = estado.cotacoes || [];
+
+    contador.textContent = `${cotacoes.length} ${cotacoes.length === 1 ? "cotação" : "cotações"}`;
+
+    if (cotacoes.length === 0) {
+      lista.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px;font-size:0.88rem;">Nenhuma cotação cadastrada ainda.</div>`;
+      return;
+    }
+
+    lista.innerHTML = cotacoes.map(c => {
+      const dataBR = c.data ? c.data.split("-").reverse().join("/") : "-";
+      const estaFechado = c.status === "Fechado";
+      const badgeHtml = estaFechado
+        ? `<span class="badge badge-pago">✅ Fechado</span>`
+        : `<span class="badge badge-pendente">📋 Em aberto</span>`;
+
+      const acaoFecharHtml = estaFechado
+        ? `<span style="font-size:0.78rem;color:#166534;font-weight:700;">Lançado nos gastos</span>`
+        : `<button type="button" class="btn-fechar-cot" onclick="abrirModalFecharCotacao('${escapeHtml(c.id)}')">✅ Fechar e Lançar</button>`;
+
+      return `
+        <div class="cotacao-card ${estaFechado ? "fechado" : ""}">
+          <div class="cotacao-top">
+            <div>
+              <div class="cotacao-local">${escapeHtml(c.fornecedor)}</div>
+              <div class="cotacao-desc">${escapeHtml(c.descricao)}</div>
+            </div>
+            <div class="cotacao-valor">${formatarMoeda(c.valor)}</div>
+          </div>
+          <div class="cotacao-meta">
+            Data: ${escapeHtml(dataBR)}${c.etapaSugerida ? ` • Etapa sugerida: <strong>${escapeHtml(c.etapaSugerida)}</strong>` : ""}${c.observacoes ? ` • ${escapeHtml(c.observacoes)}` : ""}
+          </div>
+          <div class="cotacao-footer">
+            ${badgeHtml}
+            <div class="tx-btns">
+              ${acaoFecharHtml}
+              <button type="button" class="icon-action" onclick="apagarCotacao('${escapeHtml(c.id)}')">🗑️ Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function abrirModalFecharCotacao(cotId) {
+    const cot = (estado.cotacoes || []).find(item => String(item.id) === String(cotId));
+    if (!cot) return;
+
+    document.getElementById("fecharCotId").value = cot.id;
+    document.getElementById("resumoCotacaoModal").innerHTML = `
+      <div><strong>Local:</strong> ${escapeHtml(cot.fornecedor)}</div>
+      <div><strong>Item/Serviço:</strong> ${escapeHtml(cot.descricao)}</div>
+      <div><strong>Valor cotado:</strong> ${formatarMoeda(cot.valor)}</div>
+    `;
+
+    const selEtapa = document.getElementById("fecharEtapa");
+    if (cot.etapaSugerida && Array.from(selEtapa.options).some(o => o.value === cot.etapaSugerida)) {
+      selEtapa.value = cot.etapaSugerida;
+    }
+
+    definirValorFormatado(cot.valor, "fecharValor");
+    document.getElementById("fecharStatus").value = "Pago";
+    document.getElementById("fecharData").valueAsDate = new Date();
+    document.getElementById("fecharObs").value = cot.observacoes || "";
+
+    document.getElementById("modalFecharCotacao").style.display = "flex";
+  }
+
+  function fecharModalCotacao() {
+    document.getElementById("modalFecharCotacao").style.display = "none";
+  }
+
+  function confirmarFechamentoCotacao() {
+    const cotId = document.getElementById("fecharCotId").value;
+    const etapa = document.getElementById("fecharEtapa").value;
+    const valorNum = obterValorNumericoCampo("fecharValor");
+
+    if (!etapa) {
+      alert("Escolha em qual etapa da obra o orçamento vai entrar.");
+      return;
+    }
+    if (valorNum <= 0) {
+      alert("Informe um valor válido.");
+      return;
+    }
+
+    const payload = {
+      cotacaoId: cotId,
+      etapa: etapa,
+      valor: valorNum,
+      status: document.getElementById("fecharStatus").value,
+      pagamento: document.getElementById("fecharPagamento").value,
+      data: document.getElementById("fecharData").value,
+      observacoes: document.getElementById("fecharObs").value.trim()
+    };
+
+    fecharModalCotacao();
+    mostrarLoader(true, "Lançando orçamento fechado nos gastos...");
+
+    chamarBackend("fecharCotacaoELancarGasto", payload)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function apagarCotacao(id) {
+    if (!confirm("Deseja realmente excluir esta cotação?")) return;
+    mostrarLoader(true, "Excluindo cotação...");
+    chamarBackend("excluirCotacao", id)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function renderizarTabela() {
+    const busca = document.getElementById("filtroBusca").value.toLowerCase();
+    const fEtapa = document.getElementById("filtroEtapa").value;
+    const fStatus = document.getElementById("filtroStatus").value;
+
+    const filtrados = estado.lancamentos.filter(l => {
+      const matchTexto = l.descricao.toLowerCase().includes(busca) || l.fornecedor.toLowerCase().includes(busca);
+      const matchEtapa = !fEtapa || l.etapa === fEtapa;
+      const matchStatus = !fStatus || l.status === fStatus;
+      return matchTexto && matchEtapa && matchStatus;
+    });
+
+    const tbody = document.getElementById("tabelaCorpo");
+    const mobileList = document.getElementById("listaMobile");
+
+    if (filtrados.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;">Nenhum lançamento encontrado.</td></tr>`;
+      mobileList.innerHTML = `<div style="text-align:center;color:#64748b;padding:12px;">Nenhum lançamento encontrado.</div>`;
+      return;
+    }
+
+    tbody.innerHTML = filtrados.map(l => {
+      const dataBR = l.data ? l.data.split("-").reverse().join("/") : "-";
+      const badgeClass = l.status === "Pago" ? "badge-pago" : "badge-pendente";
+      const itemCodificado = encodeURIComponent(JSON.stringify(l));
+      const anexoHtml = l.comprovanteUrl
+        ? `<a class="anexo-link" href="${escapeHtml(l.comprovanteUrl)}" target="_blank" rel="noopener">📎 Abrir</a>`
+        : `<span style="color:#94a3b8;font-size:0.8rem;">—</span>`;
+      const metragemText = l.metragemM2 > 0
+        ? `${formatarM2(l.metragemM2)}<br><small style="color:#64748b">${formatarMoeda(l.valor / l.metragemM2)}/m²</small>`
+        : `<span style="color:#94a3b8;">—</span>`;
+
+      return `
+        <tr>
+          <td>${escapeHtml(dataBR)}</td>
+          <td><strong>${escapeHtml(l.descricao)}</strong><br><small style="color:#64748b">${escapeHtml(l.etapa)}</small></td>
+          <td>${metragemText}</td>
+          <td>${escapeHtml(l.fornecedor || "-")}</td>
+          <td>${escapeHtml(l.pagamento)}</td>
+          <td><span class="badge ${badgeClass}" title="Clique para alternar" onclick="trocarStatus('${escapeHtml(l.id)}')">${escapeHtml(l.status)}</span></td>
+          <td><strong>${formatarMoeda(l.valor)}</strong></td>
+          <td>${anexoHtml}</td>
+          <td>
+            <button class="action-btn" title="Editar" onclick="editarItem('${itemCodificado}')">✏️</button>
+            <button class="action-btn" title="Excluir" onclick="apagarItem('${escapeHtml(l.id)}')">🗑️</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    mobileList.innerHTML = filtrados.map(l => {
+      const dataBR = l.data ? l.data.split("-").reverse().join("/") : "-";
+      const badgeClass = l.status === "Pago" ? "badge-pago" : "badge-pendente";
+      const itemCodificado = encodeURIComponent(JSON.stringify(l));
+      const anexoMobileHtml = l.comprovanteUrl
+        ? `<a class="anexo-link" href="${escapeHtml(l.comprovanteUrl)}" target="_blank" rel="noopener">📎 Ver nota</a>`
+        : "";
+      const metragemInfo = l.metragemM2 > 0
+        ? ` • ${formatarM2(l.metragemM2)} (${formatarMoeda(l.valor / l.metragemM2)}/m²)`
+        : "";
+
+      return `
+        <div class="tx-card">
+          <div class="tx-top">
+            <div class="tx-title">${escapeHtml(l.descricao)}</div>
+            <div class="tx-amount">${formatarMoeda(l.valor)}</div>
+          </div>
+          <div class="tx-meta">
+            ${escapeHtml(dataBR)} • ${escapeHtml(l.etapa)}${escapeHtml(metragemInfo)}
+          </div>
+          <div class="tx-meta">
+            ${escapeHtml(l.fornecedor || "Sem loja/prestador")} • ${escapeHtml(l.pagamento)}
+          </div>
+          <div class="tx-actions">
+            <span class="badge ${badgeClass}" onclick="trocarStatus('${escapeHtml(l.id)}')">${escapeHtml(l.status)}</span>
+            <div class="tx-btns">
+              ${anexoMobileHtml}
+              <button type="button" class="icon-action" onclick="editarItem('${itemCodificado}')">✏️ Editar</button>
+              <button type="button" class="icon-action" onclick="apagarItem('${escapeHtml(l.id)}')">🗑️ Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function enviarFormulario() {
+    const descricao = document.getElementById("descricao").value.trim();
+    const valorNum = obterValorNumericoCampo("valor");
+    if (!descricao || valorNum <= 0) {
+      alert("Preencha pelo menos a descrição e um valor maior que zero.");
+      return;
+    }
+
+    const payload = {
+      id: document.getElementById("editId").value,
+      data: document.getElementById("data").value,
+      etapa: document.getElementById("etapa").value,
+      descricao: descricao,
+      metragemM2: document.getElementById("metragemM2").value,
+      fornecedor: document.getElementById("fornecedor").value.trim(),
+      pagamento: document.getElementById("pagamento").value,
+      status: document.getElementById("status").value,
+      valor: valorNum,
+      observacoes: document.getElementById("observacoes").value.trim(),
+      comprovanteUrl: document.getElementById("editComprovanteUrl").value,
+      anexo: anexoSelecionado
+        ? {
+            nomeOriginal: anexoSelecionado.nomeOriginal,
+            mimeType: anexoSelecionado.mimeType,
+            base64: anexoSelecionado.base64
+          }
+        : null
+    };
+
+    const temAnexo = Boolean(payload.anexo);
+    mostrarLoader(true, temAnexo ? "Enviando comprovante para o Drive..." : "Salvando gasto...");
+    limparFormulario();
+
+    chamarBackend("salvarLancamento", payload)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function editarItem(itemCodificado) {
+    const item = JSON.parse(decodeURIComponent(itemCodificado));
+    anexoSelecionado = null;
+    document.getElementById("arquivoComprovante").value = "";
+
+    document.getElementById("formTitulo").textContent = "Editando Lançamento";
+    document.getElementById("editId").value = item.id;
+    document.getElementById("editComprovanteUrl").value = item.comprovanteUrl || "";
+    document.getElementById("data").value = item.data;
+    document.getElementById("etapa").value = item.etapa;
+    document.getElementById("descricao").value = item.descricao;
+    document.getElementById("metragemM2").value = item.metragemM2 > 0 ? item.metragemM2 : "";
+    document.getElementById("fornecedor").value = item.fornecedor;
+    document.getElementById("pagamento").value = item.pagamento;
+    definirStatus(item.status);
+    definirValorFormatado(item.valor, "valor");
+    document.getElementById("observacoes").value = item.observacoes;
+    document.getElementById("btnCancelar").style.display = "inline-block";
+
+    atualizarCustoPorM2();
+    renderizarBoxAnexo();
+    irParaSecao("secLancamento", "navLancamento");
+  }
+
+  function limparFormulario() {
+    anexoSelecionado = null;
+    document.getElementById("formTitulo").textContent = "Novo Gasto Rápido";
+    document.getElementById("editId").value = "";
+    document.getElementById("editComprovanteUrl").value = "";
+    document.getElementById("arquivoComprovante").value = "";
+    document.getElementById("data").valueAsDate = new Date();
+    document.getElementById("descricao").value = "";
+    document.getElementById("metragemM2").value = "";
+    document.getElementById("fornecedor").value = "";
+    definirValorFormatado(0, "valor");
+    document.getElementById("observacoes").value = "";
+    definirStatus("Pago");
+    document.getElementById("btnCancelar").style.display = "none";
+    atualizarCustoPorM2();
+    renderizarBoxAnexo();
+  }
+
+  function trocarStatus(id) {
+    mostrarLoader(true);
+    chamarBackend("alternarStatus", id)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+
+  function apagarItem(id) {
+    if (!confirm("Deseja realmente excluir este lançamento?")) return;
+    mostrarLoader(true);
+    chamarBackend("excluirLancamento", id)
+      .then(atualizarTela)
+      .catch(tratarErro);
+  }
+</script>
+</body>
+</html>
