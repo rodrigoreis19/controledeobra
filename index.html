@@ -65,9 +65,10 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
-    .btn-sheet, .btn-folder {
+    .btn-sheet, .btn-folder, .btn-users-hdr {
       color: #fff;
       text-decoration: none;
       padding: 8px 10px;
@@ -78,10 +79,12 @@
       min-height: 36px;
       display: inline-flex;
       align-items: center;
+      gap: 4px;
     }
 
     .btn-sheet { background: #10b981; }
     .btn-folder { background: #334155; }
+    .btn-users-hdr { background: #2563eb; }
 
     .container {
       max-width: 1000px;
@@ -590,6 +593,15 @@
       transform: scale(0.99);
     }
 
+    .btn-success-sm {
+      background: var(--success);
+      color: #fff;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+
     .btn-danger {
       background: var(--danger);
       color: #fff;
@@ -903,6 +915,8 @@
       padding: 18px;
       width: 100%;
       max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
       border: 1px solid var(--border);
     }
@@ -910,6 +924,91 @@
     .modal-card h3 {
       margin: 0 0 12px 0;
       font-size: 1.05rem;
+    }
+
+    .login-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .login-card {
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+    }
+
+    .login-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .login-card p {
+      margin: 0 0 16px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .login-erro {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .user-box-section {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .user-box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .user-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .btn-rem-user {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 4px 10px;
+      min-height: 30px;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
 
     .toast-box {
@@ -924,7 +1023,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
-      z-index: 200;
+      z-index: 350;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
@@ -1004,12 +1103,12 @@
       position: fixed;
       inset: 0;
       background: rgba(255, 255, 255, 0.85);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       font-weight: 700;
       font-size: 1.05rem;
-      z-index: 999;
+      z-index: 250;
     }
   </style>
 </head>
@@ -1018,9 +1117,32 @@
 <div id="loader">Carregando dados da obra...</div>
 <div id="toastNotificacao" class="toast-box" role="status" aria-live="polite"></div>
 
+<!-- Tela de Login -->
+<div id="telaLogin" class="login-backdrop">
+  <div class="login-card">
+    <h2>🔐 Controle de Obra</h2>
+    <p>Digite seu usuário e senha para acessar o sistema.</p>
+    <div id="loginErro" class="login-erro"></div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="loginUsuario">Usuário</label>
+        <input type="text" id="loginUsuario" autocomplete="username" placeholder="rodrigo" onkeydown="if(event.key==='Enter') fazerLogin()">
+      </div>
+      <div class="form-group full">
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" autocomplete="current-password" placeholder="••••••" onkeydown="if(event.key==='Enter') fazerLogin()">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="fazerLogin()">🔓 Entrar</button>
+    </div>
+  </div>
+</div>
+
 <header>
   <h1>🏗️ Controle de Obra</h1>
   <div class="header-actions">
+    <button type="button" class="btn-users-hdr" onclick="abrirModalUsuarios()">👤 Usuários</button>
     <a id="linkPasta" href="#" target="_blank" class="btn-folder">📁 Comprovantes</a>
     <a id="linkPlanilha" href="#" target="_blank" class="btn-sheet">📊 Planilha</a>
   </div>
@@ -1329,6 +1451,60 @@
 
 </div>
 
+<!-- Modal de Usuários e Senha -->
+<div id="modalUsuarios" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>👤 Gerenciar Usuários e Senha</h3>
+
+    <div class="user-box-section">
+      <div class="user-box-title">🔑 Alterar Senha</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="altSenhaUsuario">Usuário</label>
+          <input type="text" id="altSenhaUsuario" placeholder="rodrigo">
+        </div>
+        <div class="form-group">
+          <label for="altSenhaAtual">Senha Atual</label>
+          <input type="password" id="altSenhaAtual" placeholder="••••••">
+        </div>
+        <div class="form-group full">
+          <label for="altSenhaNova">Nova Senha (mín. 4 caracteres)</label>
+          <input type="password" id="altSenhaNova" placeholder="Nova senha">
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="btn-success-sm" style="flex:1;" onclick="salvarNovaSenhaUsuario()">💾 Salvar Nova Senha</button>
+      </div>
+    </div>
+
+    <div class="user-box-section">
+      <div class="user-box-title">➕ Adicionar Novo Usuário</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="novoUsuarioNome">Usuário</label>
+          <input type="text" id="novoUsuarioNome" placeholder="Ex: maria">
+        </div>
+        <div class="form-group">
+          <label for="novoUsuarioSenha">Senha</label>
+          <input type="password" id="novoUsuarioSenha" placeholder="Mín. 4 caracteres">
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="btn-primary" style="min-height:42px;font-size:0.9rem;" onclick="cadastrarNovoUsuario()">➕ Adicionar Usuário</button>
+      </div>
+    </div>
+
+    <div class="user-box-section">
+      <div class="user-box-title">📋 Usuários Cadastrados</div>
+      <div id="listaUsuariosCadastrados"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button type="button" class="btn-secondary" style="flex:1;" onclick="fecharModalUsuarios()">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal para Editar Orçamento da Etapa -->
 <div id="modalEditarOrcamentoEtapa" class="modal-backdrop">
   <div class="modal-card">
@@ -1440,6 +1616,7 @@
   const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzrIFNadkIIYyfCAN0zDTu1tk6XuTy8UzFhcv8FiocgoFPZ4NxefNYJNpif09afkVdC/exec";
 
   const MAX_BYTES_ANEXO = 8 * 1024 * 1024;
+  const CHAVE_SESSAO_USUARIO = "OBRA_USUARIO_LOGADO";
   // Etapas transversais/contínuas que NÃO entram no cálculo de 0% a 100% da obra
   // (Pintura e Esquadrias permanece INCLUÍDA no cálculo)
   const ETAPAS_EXCLUIDAS_PERCENTUAL = [
@@ -1466,6 +1643,7 @@
     pagamentos: [],
     lancamentos: [],
     cotacoes: [],
+    usuarios: [],
     planilhaUrl: "",
     pastaComprovantesUrl: "",
     dadosObra: {
@@ -1560,6 +1738,155 @@
     }
   }
 
+  function mostrarErroLogin(msg) {
+    const el = document.getElementById("loginErro");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function ocultarErroLogin() {
+    const el = document.getElementById("loginErro");
+    if (el) el.style.display = "none";
+  }
+
+  function exibirTelaLogin(limparCampos = false) {
+    if (limparCampos) {
+      document.getElementById("loginSenha").value = "";
+    }
+    document.getElementById("telaLogin").style.display = "flex";
+  }
+
+  function ocultarTelaLogin() {
+    document.getElementById("telaLogin").style.display = "none";
+  }
+
+  function fazerLogin() {
+    ocultarErroLogin();
+    const usuario = String(document.getElementById("loginUsuario").value || "").trim();
+    const senha = String(document.getElementById("loginSenha").value || "").trim();
+
+    if (!usuario || !senha) {
+      mostrarErroLogin("Informe o usuário e a senha.");
+      return;
+    }
+
+    mostrarLoader(true, "Verificando usuário e senha...");
+    chamarBackend("autenticarUsuario", { usuario, senha })
+      .then(dados => {
+        sessionStorage.setItem(CHAVE_SESSAO_USUARIO, dados.usuarioLogado || usuario);
+        document.getElementById("loginSenha").value = "";
+        ocultarTelaLogin();
+        atualizarTela(dados);
+        mostrarToast("✅ Bem-vindo, " + (dados.usuarioLogado || usuario) + "!");
+      })
+      .catch(err => {
+        mostrarLoader(false);
+        mostrarErroLogin(err && err.message ? err.message : "Usuário ou senha inválidos.");
+      });
+  }
+
+  function abrirModalUsuarios() {
+    const usuarioLogado = sessionStorage.getItem(CHAVE_SESSAO_USUARIO) || "rodrigo";
+    document.getElementById("altSenhaUsuario").value = usuarioLogado;
+    document.getElementById("altSenhaAtual").value = "";
+    document.getElementById("altSenhaNova").value = "";
+    document.getElementById("novoUsuarioNome").value = "";
+    document.getElementById("novoUsuarioSenha").value = "";
+    renderizarListaUsuarios();
+    document.getElementById("modalUsuarios").style.display = "flex";
+  }
+
+  function fecharModalUsuarios() {
+    document.getElementById("modalUsuarios").style.display = "none";
+  }
+
+  function renderizarListaUsuarios() {
+    const container = document.getElementById("listaUsuariosCadastrados");
+    const usuarios = Array.isArray(estado.usuarios) ? estado.usuarios : [];
+    if (!container) return;
+
+    if (usuarios.length === 0) {
+      container.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">Nenhum usuário listado.</div>`;
+      return;
+    }
+
+    container.innerHTML = usuarios.map(u => {
+      const nomeEsc = escapeHtml(u.usuario);
+      const nomeEnc = encodeURIComponent(u.usuario);
+      return `
+        <div class="user-item-row">
+          <div>
+            <strong>${nomeEsc}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);">Perfil: ${escapeHtml(u.perfil || "Usuario")}</div>
+          </div>
+          <button type="button" class="btn-rem-user" onclick="excluirUsuarioCadastrado(decodeURIComponent('${nomeEnc}'))">🗑️ Remover</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function salvarNovaSenhaUsuario() {
+    const usuario = String(document.getElementById("altSenhaUsuario").value || "").trim();
+    const senhaAtual = String(document.getElementById("altSenhaAtual").value || "").trim();
+    const novaSenha = String(document.getElementById("altSenhaNova").value || "").trim();
+
+    if (!usuario || !novaSenha) {
+      mostrarToast("⚠️ Informe o usuário e a nova senha.", "alerta");
+      return;
+    }
+
+    mostrarLoader(true, "Alterando senha...");
+    chamarBackend("alterarSenhaUsuario", { usuario, senhaAtual, novaSenha })
+      .then(dados => {
+        atualizarTela(dados);
+        renderizarListaUsuarios();
+        document.getElementById("altSenhaAtual").value = "";
+        document.getElementById("altSenhaNova").value = "";
+        mostrarToast("✅ Senha alterada com sucesso!");
+      })
+      .catch(tratarErro);
+  }
+
+  function cadastrarNovoUsuario() {
+    const usuario = String(document.getElementById("novoUsuarioNome").value || "").trim();
+    const senha = String(document.getElementById("novoUsuarioSenha").value || "").trim();
+
+    if (!usuario || !senha) {
+      mostrarToast("⚠️ Preencha o novo usuário e a senha.", "alerta");
+      return;
+    }
+
+    mostrarLoader(true, "Adicionando usuário...");
+    chamarBackend("adicionarUsuario", { usuario, senha, perfil: "Usuario" })
+      .then(dados => {
+        atualizarTela(dados);
+        renderizarListaUsuarios();
+        document.getElementById("novoUsuarioNome").value = "";
+        document.getElementById("novoUsuarioSenha").value = "";
+        mostrarToast("✅ Usuário adicionado com sucesso!");
+      })
+      .catch(tratarErro);
+  }
+
+  function excluirUsuarioCadastrado(nomeUsuario) {
+    if (!nomeUsuario) return;
+    mostrarLoader(true, "Removendo usuário...");
+    chamarBackend("removerUsuario", nomeUsuario)
+      .then(dados => {
+        atualizarTela(dados);
+        renderizarListaUsuarios();
+        const atualLogado = (sessionStorage.getItem(CHAVE_SESSAO_USUARIO) || "").toLowerCase();
+        if (atualLogado && atualLogado === String(nomeUsuario).toLowerCase()) {
+          sessionStorage.removeItem(CHAVE_SESSAO_USUARIO);
+          fecharModalUsuarios();
+          exibirTelaLogin(true);
+        }
+        mostrarToast("🗑️ Usuário removido!");
+      })
+      .catch(tratarErro);
+  }
+
   function obterValorNumericoCampo(inputId = "valor") {
     const raw = String(document.getElementById(inputId).value || "");
     const digitos = raw.replace(/\D/g, "");
@@ -1617,12 +1944,21 @@
     document.getElementById("fecharData").valueAsDate = hoje;
     definirStatus("Pago");
 
-    // Inicia minimizado no PC (telas >= 768px) e expandido no celular
     alternarPainelOrcamentos(window.innerWidth < 768);
 
-    chamarBackend("carregarDadosSistema")
-      .then(atualizarTela)
-      .catch(tratarErro);
+    const usuarioSalvo = sessionStorage.getItem(CHAVE_SESSAO_USUARIO);
+    if (usuarioSalvo) {
+      document.getElementById("loginUsuario").value = usuarioSalvo;
+      ocultarTelaLogin();
+      mostrarLoader(true, "Carregando dados da obra...");
+      chamarBackend("carregarDadosSistema")
+        .then(atualizarTela)
+        .catch(tratarErro);
+    } else {
+      document.getElementById("loginUsuario").value = "rodrigo";
+      mostrarLoader(false);
+      exibirTelaLogin(false);
+    }
   };
 
   function mostrarLoader(ativo, texto) {
@@ -1888,6 +2224,7 @@
   function atualizarTela(dados) {
     estado = dados;
     estado.cotacoes = Array.isArray(dados.cotacoes) ? dados.cotacoes : [];
+    estado.usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
 
     document.getElementById("linkPlanilha").href = estado.planilhaUrl || "#";
     document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
@@ -1925,6 +2262,7 @@
     calcularKPIsEEtapas();
     renderizarCotacoes();
     renderizarTabela();
+    renderizarListaUsuarios();
     mostrarLoader(false);
   }
 
