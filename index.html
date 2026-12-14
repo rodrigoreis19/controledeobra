@@ -1282,14 +1282,11 @@
 
       <div class="form-group">
         <label for="descricao">O que foi comprado / serviço?</label>
-        <input type="text" id="descricao" list="listaSugestoesDescricao" placeholder="Ex: Terreno, 20 sacos de cimento, diária...">
-        <div class="quick-chips-wrap">
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Cimento')">Cimento</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Areia / Pedra')">Areia / Pedra</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Tijolo / Bloco')">Tijolo / Bloco</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Ferro / Aço')">Ferro / Aço</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Diária / Pedreiro')">Diária / Pedreiro</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Locação')">Locação</button>
+        <input type="text" id="descricao" list="listaSugestoesDescricao" placeholder="Ex: 01 Diaria / Pedreiro, 02 Diaria / Pedreiro, Material...">
+        <div id="chipsDescricoes" class="quick-chips-wrap">
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', '01 Diaria / Pedreiro')">01 Diaria / Pedreiro</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', '02 Diaria / Pedreiro')">02 Diaria / Pedreiro</button>
+          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Material')">Material</button>
         </div>
       </div>
 
@@ -2209,20 +2206,20 @@
 
   function atualizarSugestoesRapidas() {
     const contagemForn = {};
-    const setDescricoes = new Set([
-      "Cimento",
-      "Areia / Pedra",
-      "Tijolo / Bloco",
-      "Ferro / Aço",
-      "Diária / Pedreiro",
-      "Locação"
-    ]);
+    const contagemDesc = {};
+    const descricoesIniciais = [
+      "01 Diaria / Pedreiro",
+      "02 Diaria / Pedreiro",
+      "Material"
+    ];
     const setFornecedores = new Set();
 
     (estado.lancamentos || []).forEach(item => {
       const desc = String(item.descricao || "").trim();
       const forn = String(item.fornecedor || "").trim();
-      if (desc) setDescricoes.add(desc);
+      if (desc) {
+        contagemDesc[desc] = (contagemDesc[desc] || 0) + 1;
+      }
       if (forn) {
         setFornecedores.add(forn);
         contagemForn[forn] = (contagemForn[forn] || 0) + 1;
@@ -2234,11 +2231,42 @@
       if (forn) setFornecedores.add(forn);
     });
 
+    const maisUsadasDesc = Object.entries(contagemDesc)
+      .sort((a, b) => b[1] - a[1])
+      .map(entry => entry[0]);
+
+    const listaCompletaDesc = [...descricoesIniciais];
+    maisUsadasDesc.forEach(d => {
+      if (!listaCompletaDesc.some(existente => existente.toLowerCase() === d.toLowerCase())) {
+        listaCompletaDesc.push(d);
+      }
+    });
+
     const dlDesc = document.getElementById("listaSugestoesDescricao");
     if (dlDesc) {
-      dlDesc.innerHTML = Array.from(setDescricoes)
+      dlDesc.innerHTML = listaCompletaDesc
         .slice(0, 40)
         .map(d => `<option value="${escapeHtml(d)}"></option>`)
+        .join("");
+    }
+
+    const top5MaisUsados = maisUsadasDesc.slice(0, 5);
+    const chipsDesc = [...descricoesIniciais];
+    top5MaisUsados.forEach(d => {
+      if (!chipsDesc.some(existente => existente.toLowerCase() === d.toLowerCase())) {
+        chipsDesc.push(d);
+      }
+    });
+
+    const wrapChipsDesc = document.getElementById("chipsDescricoes");
+    if (wrapChipsDesc) {
+      wrapChipsDesc.innerHTML = chipsDesc
+        .map(desc => {
+          const descCod = encodeURIComponent(desc);
+          const qtd = contagemDesc[desc] || 0;
+          const titulo = qtd > 0 ? `${desc} (${qtd}x)` : desc;
+          return `<button type="button" class="chip-tag" title="${escapeHtml(titulo)}" onclick="preencherCampoRapido('descricao', decodeURIComponent('${descCod}'))">${escapeHtml(desc)}</button>`;
+        })
         .join("");
     }
 
