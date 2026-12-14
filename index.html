@@ -471,6 +471,97 @@
       border-color: var(--accent);
     }
 
+    .itens-cotacao-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 2px;
+    }
+
+    .itens-cotacao-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .itens-cotacao-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-cotacao-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 132px 38px;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .item-cotacao-row {
+        grid-template-columns: 74px 1fr 38px;
+      }
+      .item-cotacao-row .item-cot-valor-wrap {
+        grid-column: 1 / -2;
+      }
+      .item-cotacao-row .btn-rem-item-cot {
+        justify-self: end;
+      }
+    }
+
+    .item-cotacao-row input {
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .item-cotacao-row .money-prefix {
+      left: 10px;
+      font-size: 0.85rem;
+    }
+
+    .item-cotacao-row .money-input-wrap input {
+      padding-left: 34px;
+    }
+
+    .btn-add-item-cot {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-item-cot:active {
+      background: #dbeafe;
+    }
+
+    .btn-rem-item-cot {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
     .anexo-box {
       margin-top: 8px;
       padding: 10px 12px;
@@ -1419,11 +1510,25 @@
             <span class="money-prefix">R$</span>
             <input type="text" id="cotValor" inputmode="numeric" placeholder="0,00" oninput="aoDigitarValor(event, 'cotValor')">
           </div>
+          <span class="helper-inline" id="cotTotalItensHelper">Soma automaticamente os itens adicionados abaixo</span>
         </div>
 
-        <div class="form-group">
+        <div class="form-group full">
+          <div class="itens-cotacao-box">
+            <div class="itens-cotacao-header">
+              <div>
+                <strong style="font-size:0.86rem;">🧩 Itens do Orçamento (Qtd • Descrição • Valor)</strong>
+                <div class="helper-inline" style="margin-top:2px;">Adicione quantos itens precisar; o total soma automaticamente acima</div>
+              </div>
+              <button type="button" class="btn-add-item-cot" onclick="adicionarLinhaItemCotacao()">➕ Adicionar item</button>
+            </div>
+            <div id="listaItensCotacao" class="itens-cotacao-lista"></div>
+          </div>
+        </div>
+
+        <div class="form-group full">
           <label for="cotDescricao">O que foi orçado?</label>
-          <input type="text" id="cotDescricao" list="listaSugestoesDescricao" placeholder="Ex: 50 sacos de cimento + ferro 8mm">
+          <input type="text" id="cotDescricao" list="listaSugestoesDescricao" placeholder="Preenchido automaticamente pelos itens ou digite manualmente...">
         </div>
 
         <div class="form-group">
@@ -1436,7 +1541,7 @@
           <input type="date" id="cotData">
         </div>
 
-        <div class="form-group">
+        <div class="form-group full">
           <label for="cotObs">Observações (opcional)</label>
           <input type="text" id="cotObs" placeholder="Validade, entrega, parcelamento...">
         </div>
@@ -1920,6 +2025,7 @@
   let exclusaoPendente = null;
   let swRegistrationAguardando = null;
   let etapaAlteradaManualmente = false;
+  let contadorItensCotacao = 0;
 
   const formatarMoeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const formatarNumeroBR = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2308,6 +2414,149 @@
     }
   }
 
+  function adicionarLinhaItemCotacao(dadosItem = {}) {
+    const lista = document.getElementById("listaItensCotacao");
+    if (!lista) return;
+
+    contadorItensCotacao += 1;
+    const rowId = `itemCotRow_${contadorItensCotacao}`;
+    const qtdInicial = dadosItem.qtd !== undefined && dadosItem.qtd !== "" ? dadosItem.qtd : "1";
+    const descInicial = dadosItem.descricao || "";
+    const valorInicial = Number(dadosItem.valor || 0);
+
+    const row = document.createElement("div");
+    row.className = "item-cotacao-row";
+    row.id = rowId;
+    row.innerHTML = `
+      <input
+        type="number"
+        class="item-cot-qtd"
+        inputmode="decimal"
+        step="any"
+        min="0"
+        value="${escapeHtml(String(qtdInicial))}"
+        placeholder="Qtd"
+        title="Quantidade"
+        oninput="recalcularTotalItensCotacao()"
+      >
+      <input
+        type="text"
+        class="item-cot-desc"
+        list="listaSugestoesDescricao"
+        value="${escapeHtml(descInicial)}"
+        placeholder="Ex: Vigotas 4,50 m, Cimento 50kg..."
+        title="Descrição ou medida do item"
+        oninput="recalcularTotalItensCotacao()"
+      >
+      <div class="money-input-wrap item-cot-valor-wrap">
+        <span class="money-prefix">R$</span>
+        <input
+          type="text"
+          class="item-cot-valor"
+          inputmode="numeric"
+          value="${valorInicial > 0 ? escapeHtml(formatarNumeroBR(valorInicial)) : ""}"
+          placeholder="0,00"
+          title="Valor deste item"
+          oninput="aoDigitarValorItemCotacao(event)"
+        >
+      </div>
+      <button
+        type="button"
+        class="btn-rem-item-cot"
+        title="Remover item"
+        onclick="removerLinhaItemCotacao('${rowId}')"
+      >🗑️</button>
+    `;
+
+    lista.appendChild(row);
+    recalcularTotalItensCotacao();
+  }
+
+  function removerLinhaItemCotacao(rowId) {
+    const row = document.getElementById(rowId);
+    if (row) row.remove();
+
+    const lista = document.getElementById("listaItensCotacao");
+    if (lista && lista.children.length === 0) {
+      adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
+    } else {
+      recalcularTotalItensCotacao();
+    }
+  }
+
+  function resetarItensCotacao() {
+    const lista = document.getElementById("listaItensCotacao");
+    if (lista) lista.innerHTML = "";
+    contadorItensCotacao = 0;
+    adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
+    const helper = document.getElementById("cotTotalItensHelper");
+    if (helper) helper.textContent = "Soma automaticamente os itens adicionados abaixo";
+  }
+
+  function aoDigitarValorItemCotacao(evento) {
+    const campo = evento && evento.target ? evento.target : null;
+    if (!campo) return;
+    const digitos = String(campo.value || "").replace(/\D/g, "");
+    campo.value = digitos ? formatarNumeroBR(Number(digitos) / 100) : "";
+    recalcularTotalItensCotacao();
+  }
+
+  function coletarItensCotacao() {
+    const rows = Array.from(document.querySelectorAll("#listaItensCotacao .item-cotacao-row"));
+    const itens = [];
+    let somaValores = 0;
+
+    rows.forEach(row => {
+      const qtdRaw = String(row.querySelector(".item-cot-qtd")?.value || "").trim();
+      const desc = String(row.querySelector(".item-cot-desc")?.value || "").trim();
+      const digitosValor = String(row.querySelector(".item-cot-valor")?.value || "").replace(/\D/g, "");
+      const valor = digitosValor ? Number(digitosValor) / 100 : 0;
+
+      if (desc || valor > 0) {
+        itens.push({
+          qtd: qtdRaw || "1",
+          descricao: desc,
+          valor: valor
+        });
+        somaValores += valor;
+      }
+    });
+
+    return { itens, somaValores };
+  }
+
+  function recalcularTotalItensCotacao() {
+    const { itens, somaValores } = coletarItensCotacao();
+    const campoValorTotal = document.getElementById("cotValor");
+    const campoDescricao = document.getElementById("cotDescricao");
+    const helper = document.getElementById("cotTotalItensHelper");
+
+    if (itens.length > 0) {
+      if (somaValores > 0) {
+        campoValorTotal.value = formatarNumeroBR(somaValores);
+      } else {
+        campoValorTotal.value = "";
+      }
+
+      const resumoItens = itens.map(it => {
+        const qtdFormatada = String(it.qtd).replace(".", ",");
+        const parteQtd = qtdFormatada && qtdFormatada !== "1" ? `${qtdFormatada}x ` : "";
+        const parteValor = it.valor > 0 ? ` (${formatarMoeda(it.valor)})` : "";
+        return `${parteQtd}${it.descricao || "Item"}${parteValor}`;
+      }).join(" • ");
+
+      if (campoDescricao) {
+        campoDescricao.value = resumoItens;
+      }
+
+      if (helper) {
+        helper.textContent = `${itens.length} ${itens.length === 1 ? "item" : "itens"} • Soma: ${formatarMoeda(somaValores)}`;
+      }
+    } else if (helper) {
+      helper.textContent = "Soma automaticamente os itens adicionados abaixo";
+    }
+  }
+
   function alternarPainelRelatorio(forcarExpandir) {
     const painel = document.getElementById("secRelatorio");
     const icone = document.getElementById("toggleRelatorioIcon");
@@ -2466,6 +2715,7 @@
   window.onload = () => {
     registrarServiceWorker();
     registrarEventoSelecaoManualEtapa();
+    resetarItensCotacao();
 
     const hoje = new Date();
     document.getElementById("data").valueAsDate = hoje;
@@ -3153,13 +3403,25 @@
   }
 
   function salvarNovaCotacao() {
+    recalcularTotalItensCotacao();
+
     const fornecedor = document.getElementById("cotFornecedor").value.trim();
+    const { itens } = coletarItensCotacao();
     const descricao = document.getElementById("cotDescricao").value.trim();
     const valorNum = obterValorNumericoCampo("cotValor");
 
     if (!fornecedor || !descricao || valorNum <= 0) {
-      mostrarToast("⚠️ Preencha local, item orçado e valor.", "alerta");
+      mostrarToast("⚠️ Preencha local, ao menos um item e o valor.", "alerta");
       return;
+    }
+
+    let obsFinal = document.getElementById("cotObs").value.trim();
+    if (itens.length > 1) {
+      const listaDetalhada = itens.map(it => {
+        const qtdFormatada = String(it.qtd).replace(".", ",");
+        return `${qtdFormatada}x ${it.descricao || "Item"}: ${formatarMoeda(it.valor)}`;
+      }).join(" | ");
+      obsFinal = obsFinal ? `${obsFinal} • Itens: ${listaDetalhada}` : `Itens: ${listaDetalhada}`;
     }
 
     const payload = {
@@ -3168,7 +3430,7 @@
       valor: valorNum,
       etapaSugerida: document.getElementById("cotEtapaSugerida").value,
       data: document.getElementById("cotData").value,
-      observacoes: document.getElementById("cotObs").value.trim()
+      observacoes: obsFinal
     };
 
     mostrarLoader(true, "Salvando orçamento...");
@@ -3176,6 +3438,7 @@
     document.getElementById("cotDescricao").value = "";
     definirValorFormatado(0, "cotValor");
     document.getElementById("cotObs").value = "";
+    resetarItensCotacao();
 
     chamarBackend("salvarCotacao", payload)
       .then(dados => {
