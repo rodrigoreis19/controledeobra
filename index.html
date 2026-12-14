@@ -68,7 +68,7 @@
       flex-wrap: wrap;
     }
 
-    .btn-sheet, .btn-folder, .btn-users-hdr, .btn-logout-hdr {
+    .btn-sheet, .btn-folder, .btn-users-hdr, .btn-logout-hdr, .btn-refresh-hdr {
       color: #fff;
       text-decoration: none;
       padding: 8px 10px;
@@ -82,10 +82,27 @@
       gap: 4px;
     }
 
+    .btn-refresh-hdr { background: #0284c7; }
     .btn-sheet { background: #10b981; }
     .btn-folder { background: #334155; }
     .btn-users-hdr { background: #2563eb; }
     .btn-logout-hdr { background: #b91c1c; }
+
+    .update-banner {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
 
     .container {
       max-width: 1000px;
@@ -425,7 +442,7 @@
       font-weight: 700;
     }
 
-    input, select {
+    input, select, textarea {
       min-height: 46px;
       padding: 10px 12px;
       border: 1.5px solid #cbd5e1;
@@ -435,13 +452,21 @@
       color: var(--text);
     }
 
+    textarea {
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
     input[type="file"] {
       padding: 8px;
       font-size: 0.88rem;
       background: #f8fafc;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -571,6 +596,7 @@
       display: flex;
       gap: 10px;
       margin-top: 16px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -1127,6 +1153,34 @@
       font-size: 1.05rem;
       z-index: 250;
     }
+
+    @media print {
+      header, .bottom-nav, .update-banner, .terreno-banner, #painelTerreno,
+      .kpi-grid, #secLancamento, #secOrcamentos, #secEtapas, #secHistorico,
+      #btnCopiarResumo, #btnImprimirResumo, .toast-box, #loader {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .container {
+        margin: 0;
+        max-width: 100%;
+      }
+      #secRelatorio {
+        display: block !important;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      textarea {
+        border: none;
+        min-height: auto;
+        height: auto;
+        overflow: visible;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1159,6 +1213,7 @@
 <header>
   <h1>🏗️ Controle de Obra</h1>
   <div class="header-actions">
+    <button type="button" class="btn-refresh-hdr" onclick="atualizarDadosManualmente()">🔄 Atualizar</button>
     <button type="button" class="btn-users-hdr" onclick="abrirModalUsuarios()">👤 Usuários</button>
     <a id="linkPasta" href="#" target="_blank" class="btn-folder">📁 Comprovantes</a>
     <a id="linkPlanilha" href="#" target="_blank" class="btn-sheet">📊 Planilha</a>
@@ -1167,6 +1222,11 @@
 </header>
 
 <div class="container">
+
+  <div id="bannerAtualizacaoApp" class="update-banner">
+    <span>🆕 Nova versão do aplicativo disponível!</span>
+    <button type="button" class="btn-success-sm" onclick="aplicarAtualizacaoApp()">Atualizar agora</button>
+  </div>
 
   <!-- Resumo do Terreno e Metragens -->
   <div id="secTerrenoBanner" class="terreno-banner">
@@ -1225,6 +1285,7 @@
     <div class="kpi-card">
       <div class="kpi-title">Custo Total</div>
       <div class="kpi-value" id="kpiTotal">R$ 0,00</div>
+      <div class="kpi-sub" id="kpiOrcamentoObraSub">Orçado: R$ 0,00</div>
     </div>
     <div class="kpi-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -1417,6 +1478,39 @@
     </div>
 
     <div id="listaEtapas"></div>
+  </div>
+
+  <!-- Relatório & Prestação de Contas -->
+  <div id="secRelatorio" class="panel minimizado">
+    <h2 class="panel-collapsible-header" onclick="alternarPainelRelatorio()" role="button" tabindex="0" aria-expanded="false">
+      <span>📄 Relatório e Prestação de Contas</span>
+      <span id="toggleRelatorioIcon" class="toggle-pill">▼ Expandir</span>
+    </h2>
+
+    <div class="panel-collapsible-body">
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="form-group">
+          <label for="relatorioEtapa">Escopo do Relatório</label>
+          <select id="relatorioEtapa" onchange="gerarTextoRelatorioObra()">
+            <option value="">Obra Completa (Todas as Etapas)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="relatorioIncluirItens">Detalhamento</label>
+          <select id="relatorioIncluirItens" onchange="gerarTextoRelatorioObra()">
+            <option value="resumo">Resumo por etapa + totais</option>
+            <option value="detalhado">Resumo por etapa + últimos lançamentos</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea id="textoRelatorioObra" readonly></textarea>
+
+      <div class="btn-row">
+        <button type="button" id="btnCopiarResumo" class="btn-primary" onclick="copiarRelatorioObra()">📋 Copiar Resumo</button>
+        <button type="button" id="btnImprimirResumo" class="btn-secondary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      </div>
+    </div>
   </div>
 
   <!-- Histórico de Gastos -->
@@ -1702,6 +1796,7 @@
   let anexoSelecionado = null;
   let toastTimer = null;
   let exclusaoPendente = null;
+  let swRegistrationAguardando = null;
 
   const formatarMoeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const formatarNumeroBR = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1779,8 +1874,45 @@
 
   function registrarServiceWorker() {
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http") && !isAppsScriptSandbox()) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").then(reg => {
+        if (reg.waiting) {
+          swRegistrationAguardando = reg;
+          document.getElementById("bannerAtualizacaoApp").style.display = "flex";
+        }
+        reg.addEventListener("updatefound", () => {
+          const novoWorker = reg.installing;
+          if (!novoWorker) return;
+          novoWorker.addEventListener("statechange", () => {
+            if (novoWorker.state === "installed" && navigator.serviceWorker.controller) {
+              swRegistrationAguardando = reg;
+              document.getElementById("bannerAtualizacaoApp").style.display = "flex";
+            }
+          });
+        });
+      }).catch(() => {});
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        window.location.reload();
+      });
     }
+  }
+
+  function aplicarAtualizacaoApp() {
+    if (swRegistrationAguardando && swRegistrationAguardando.waiting) {
+      swRegistrationAguardando.waiting.postMessage({ type: "SKIP_WAITING" });
+    } else {
+      window.location.reload();
+    }
+  }
+
+  function atualizarDadosManualmente() {
+    mostrarLoader(true, "Atualizando dados da planilha...");
+    chamarBackend("carregarDadosSistema")
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("🔄 Dados atualizados!");
+      })
+      .catch(tratarErro);
   }
 
   function mostrarErroLogin(msg) {
@@ -2050,6 +2182,134 @@
       painel.classList.add("minimizado");
       if (icone) icone.textContent = "▼ Expandir";
       if (header) header.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function alternarPainelRelatorio(forcarExpandir) {
+    const painel = document.getElementById("secRelatorio");
+    const icone = document.getElementById("toggleRelatorioIcon");
+    const header = painel.querySelector(".panel-collapsible-header");
+    const estaMinimizado = painel.classList.contains("minimizado");
+    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
+
+    if (expandir) {
+      painel.classList.remove("minimizado");
+      if (icone) icone.textContent = "▲ Minimizar";
+      if (header) header.setAttribute("aria-expanded", "true");
+      gerarTextoRelatorioObra();
+    } else {
+      painel.classList.add("minimizado");
+      if (icone) icone.textContent = "▼ Expandir";
+      if (header) header.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function gerarTextoRelatorioObra() {
+    const textarea = document.getElementById("textoRelatorioObra");
+    if (!textarea) return;
+
+    const etapaSelecionada = document.getElementById("relatorioEtapa").value;
+    const modo = document.getElementById("relatorioIncluirItens").value;
+    const hojeBR = new Date().toLocaleDateString("pt-BR");
+    const prog = calcularPercentualObra();
+    const cofrinho = calcularSaldoCofrinho();
+
+    const etapasAlvo = etapaSelecionada
+      ? (estado.etapas || []).filter(e => e.nome === etapaSelecionada)
+      : (estado.etapas || []);
+
+    const lancAlvo = etapaSelecionada
+      ? (estado.lancamentos || []).filter(l => l.etapa === etapaSelecionada)
+      : (estado.lancamentos || []);
+
+    let totalPago = 0;
+    let totalPendente = 0;
+    const gastoPorEtapa = {};
+
+    lancAlvo.forEach(l => {
+      const v = Number(l.valor || 0);
+      if (l.status === "Pago") totalPago += v;
+      else totalPendente += v;
+      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + v;
+    });
+
+    const totalGeral = totalPago + totalPendente;
+    const totalOrcado = etapasAlvo.reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
+    const saldoOrcamento = totalOrcado - totalGeral;
+
+    const linhas = [];
+    linhas.push("🏗️ RESUMO FINANCEIRO DA OBRA");
+    linhas.push(`Data do relatório: ${hojeBR}`);
+    if (etapaSelecionada) {
+      linhas.push(`Escopo: Etapa "${etapaSelecionada}"`);
+    } else {
+      linhas.push(`Andamento geral: ${prog.pct}% (${prog.concluidas}/${prog.total} etapas concluídas)`);
+      const d = estado.dadosObra || {};
+      if (d.tamanhoTerrenoM2) linhas.push(`Terreno: ${formatarM2(d.tamanhoTerrenoM2)}${d.observacoesTerreno ? " (" + d.observacoesTerreno + ")" : ""}`);
+      if (d.areaConstruidaM2) linhas.push(`Área construída/prevista: ${formatarM2(d.areaConstruidaM2)}`);
+    }
+    linhas.push("");
+    linhas.push(`✅ Total Pago: ${formatarMoeda(totalPago)}`);
+    linhas.push(`⏳ Pendente a Pagar: ${formatarMoeda(totalPendente)}`);
+    linhas.push(`💰 Custo Total: ${formatarMoeda(totalGeral)}`);
+    if (totalOrcado > 0) {
+      linhas.push(`🎯 Total Orçado: ${formatarMoeda(totalOrcado)}`);
+      linhas.push(saldoOrcamento >= 0
+        ? `🟢 Margem / Sobra: ${formatarMoeda(saldoOrcamento)}`
+        : `🔴 Acima do orçado: +${formatarMoeda(Math.abs(saldoOrcamento))}`);
+    }
+    if (!etapaSelecionada && cofrinho.baseValor > 0) {
+      linhas.push(`🐷 Cofrinho atual: ${formatarMoeda(cofrinho.saldoAtual)}`);
+    }
+
+    linhas.push("");
+    linhas.push("📌 POR ETAPA:");
+    etapasAlvo.forEach(e => {
+      const g = gastoPorEtapa[e.nome] || 0;
+      const orc = Number(e.orcamento || 0);
+      const statusMarcador = e.concluida ? " [CONCLUÍDA]" : "";
+      if (orc > 0) {
+        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)} / ${formatarMoeda(orc)}`);
+      } else {
+        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)}`);
+      }
+    });
+
+    if (modo === "detalhado" && lancAlvo.length > 0) {
+      linhas.push("");
+      linhas.push("🧾 ÚLTIMOS LANÇAMENTOS:");
+      lancAlvo.slice(0, 15).forEach(l => {
+        const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
+        linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
+      });
+    }
+
+    textarea.value = linhas.join("\n");
+  }
+
+  function copiarRelatorioObra() {
+    gerarTextoRelatorioObra();
+    const texto = document.getElementById("textoRelatorioObra").value;
+    if (!texto) return;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto)
+        .then(() => mostrarToast("📋 Resumo copiado!"))
+        .catch(() => copiarFallbackTextarea());
+    } else {
+      copiarFallbackTextarea();
+    }
+  }
+
+  function copiarFallbackTextarea() {
+    const el = document.getElementById("textoRelatorioObra");
+    el.focus();
+    el.select();
+    try {
+      document.execCommand("copy");
+      mostrarToast("📋 Resumo copiado!");
+    } catch (_) {
+      mostrarToast("⚠️ Selecione o texto e copie manualmente.", "alerta");
     }
   }
 
@@ -2385,20 +2645,24 @@
     const selFiltroEtapa = document.getElementById("filtroEtapa");
     const selCotEtapa = document.getElementById("cotEtapaSugerida");
     const selFecharEtapa = document.getElementById("fecharEtapa");
+    const selRelEtapa = document.getElementById("relatorioEtapa");
 
     const etapaAtual = selEtapa.value;
     const filtroAtual = selFiltroEtapa.value;
     const cotEtapaAtual = selCotEtapa.value;
+    const relEtapaAtual = selRelEtapa.value;
 
     const opcoesEtapas = estado.etapas.map(e => `<option value="${escapeHtml(e.nome)}">${escapeHtml(e.nome)}</option>`).join("");
     selEtapa.innerHTML = opcoesEtapas;
     selFiltroEtapa.innerHTML = `<option value="">Todas as Etapas</option>` + opcoesEtapas;
     selCotEtapa.innerHTML = `<option value="">Definir ao fechar...</option>` + opcoesEtapas;
     selFecharEtapa.innerHTML = opcoesEtapas;
+    selRelEtapa.innerHTML = `<option value="">Obra Completa (Todas as Etapas)</option>` + opcoesEtapas;
 
     if (etapaAtual) selEtapa.value = etapaAtual;
     if (filtroAtual) selFiltroEtapa.value = filtroAtual;
     if (cotEtapaAtual) selCotEtapa.value = cotEtapaAtual;
+    if (relEtapaAtual) selRelEtapa.value = relEtapaAtual;
 
     const selPag = document.getElementById("pagamento");
     const selFecharPag = document.getElementById("fecharPagamento");
@@ -2412,6 +2676,9 @@
     renderizarCotacoes();
     renderizarTabela();
     renderizarListaUsuarios();
+    if (!document.getElementById("secRelatorio").classList.contains("minimizado")) {
+      gerarTextoRelatorioObra();
+    }
     mostrarLoader(false);
   }
 
@@ -2510,10 +2777,21 @@
     });
 
     const totalGasto = pago + pendente;
+    const totalOrcado = (estado.etapas || []).reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
 
     document.getElementById("kpiPago").textContent = formatarMoeda(pago);
     document.getElementById("kpiPendente").textContent = formatarMoeda(pendente);
     document.getElementById("kpiTotal").textContent = formatarMoeda(totalGasto);
+
+    const elOrcSub = document.getElementById("kpiOrcamentoObraSub");
+    if (totalOrcado > 0) {
+      const diff = totalOrcado - totalGasto;
+      elOrcSub.textContent = diff >= 0
+        ? `Orçado: ${formatarMoeda(totalOrcado)} • Sobra: ${formatarMoeda(diff)}`
+        : `Orçado: ${formatarMoeda(totalOrcado)} • Excedeu: +${formatarMoeda(Math.abs(diff))}`;
+    } else {
+      elOrcSub.textContent = "Defina orçamentos nas etapas";
+    }
 
     const cofrinho = calcularSaldoCofrinho();
     const elCofrinho = document.getElementById("kpiCofrinho");
