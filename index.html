@@ -453,7 +453,7 @@
     }
 
     textarea {
-      min-height: 150px;
+      min-height: 160px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.82rem;
       line-height: 1.45;
@@ -1343,11 +1343,11 @@
 
       <div class="form-group">
         <label for="descricao">O que foi comprado / serviço?</label>
-        <input type="text" id="descricao" list="listaSugestoesDescricao" placeholder="Ex: 01 Diaria / Pedreiro, 02 Diaria / Pedreiro, Material...">
+        <input type="text" id="descricao" list="listaSugestoesDescricao" placeholder="Ex: 01 Diaria / Pedreiro, 02 Diaria / Pedreiro, Material..." oninput="aoDigitarDescricao()" onchange="aoDigitarDescricao()">
         <div id="chipsDescricoes" class="quick-chips-wrap">
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', '01 Diaria / Pedreiro')">01 Diaria / Pedreiro</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', '02 Diaria / Pedreiro')">02 Diaria / Pedreiro</button>
-          <button type="button" class="chip-tag" onclick="preencherCampoRapido('descricao', 'Material')">Material</button>
+          <button type="button" class="chip-tag" onclick="selecionarDescricaoRapida('01 Diaria / Pedreiro')">01 Diaria / Pedreiro</button>
+          <button type="button" class="chip-tag" onclick="selecionarDescricaoRapida('02 Diaria / Pedreiro')">02 Diaria / Pedreiro</button>
+          <button type="button" class="chip-tag" onclick="selecionarDescricaoRapida('Material')">Material</button>
         </div>
       </div>
 
@@ -1358,7 +1358,7 @@
 
       <div class="form-group">
         <label for="fornecedor">Loja / Depósito / Prestador</label>
-        <input type="text" id="fornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro">
+        <input type="text" id="fornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro" oninput="aoDigitarFornecedor()" onchange="aoDigitarFornecedor()">
         <div id="chipsFornecedores" class="quick-chips-wrap"></div>
       </div>
 
@@ -1499,9 +1499,21 @@
           <label for="relatorioIncluirItens">Detalhamento</label>
           <select id="relatorioIncluirItens" onchange="gerarTextoRelatorioObra()">
             <option value="resumo">Resumo por etapa + totais</option>
-            <option value="detalhado">Resumo por etapa + últimos lançamentos</option>
+            <option value="detalhado">Resumo por etapa + lançamentos do período</option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="relatorioDataInicio">Data Inicial (opcional)</label>
+          <input type="date" id="relatorioDataInicio" onchange="gerarTextoRelatorioObra()">
+        </div>
+        <div class="form-group">
+          <label for="relatorioDataFim">Data Final (opcional)</label>
+          <input type="date" id="relatorioDataFim" onchange="gerarTextoRelatorioObra()">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" class="btn-outline-sm" onclick="limparPeriodoRelatorio()">🗓️ Limpar datas</button>
       </div>
 
       <textarea id="textoRelatorioObra" readonly></textarea>
@@ -1775,6 +1787,98 @@
     "mão de obra / empreita"
   ];
 
+  const REGRAS_ETAPAS_DESCRICAO = [
+    {
+      palavras: [
+        "diaria", "diária", "pedreiro", "servente", "ajudante",
+        "encanador", "eletricista", "pintor", "empreita", "mao de obra", "mão de obra"
+      ],
+      buscaEtapa: ["mão de obra", "mao de obra", "diária", "diaria", "empreita"]
+    },
+    {
+      palavras: [
+        "cimento", "areia", "brita", "tijolo", "bloco", "ferro", "aco", "aço",
+        "trelica", "treliça", "cal", "argamassa", "estaca", "sapata", "viga", "laje"
+      ],
+      buscaEtapa: ["alvenaria", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
+    },
+    {
+      palavras: [
+        "fio", "cabo", "disjuntor", "tomada", "interruptor", "quadro de luz",
+        "eletroduto", "lampada", "lâmpada", "chuveiro"
+      ],
+      buscaEtapa: ["elétrica", "eletrica", "instalações elétricas", "instalacoes eletricas"]
+    },
+    {
+      palavras: [
+        "cano", "tubo", "conexao", "conexão", "registro", "joelho", "te",
+        "luva", "caixa d agua", "caixa d'água", "ralo", "sifao", "sifão", "torneira"
+      ],
+      buscaEtapa: ["hidráulica", "hidraulica", "instalações hidráulicas", "instalacoes hidraulicas"]
+    },
+    {
+      palavras: [
+        "telha", "madeira", "caibro", "ripa", "cumeeira", "calha", "rufo"
+      ],
+      buscaEtapa: ["cobertura", "telhado", "madeiramento"]
+    },
+    {
+      palavras: [
+        "tinta", "massa corrida", "selador", "verniz", "piso", "revestimento",
+        "porcelanato", "rejunte", "porta", "janela", "fechadura", "dobradica", "dobradiça"
+      ],
+      buscaEtapa: ["acabamento", "pintura", "esquadrias", "pisos", "revestimento"]
+    },
+    {
+      palavras: [
+        "aluguel", "locacao", "locação", "betoneira", "andaime", "rompedor", "martelete"
+      ],
+      buscaEtapa: ["locação", "locacao", "máquinas", "maquinas", "ferramentas"]
+    },
+    {
+      palavras: [
+        "lanche", "almoco", "almoço", "cafe", "café", "agua", "água", "refrigerante", "marmita"
+      ],
+      buscaEtapa: ["alimentação", "alimentacao"]
+    }
+  ];
+
+  const REGRAS_ETAPAS_FORNECEDOR = [
+    {
+      palavras: [
+        "madeireira", "serralheria", "esquadria", "vidracaria", "vidraçaria",
+        "marmoraria", "pintura", "tintas"
+      ],
+      buscaEtapa: ["acabamento", "pintura", "esquadrias", "cobertura", "telhado"]
+    },
+    {
+      palavras: ["eletrica", "elétrica", "iluminacao", "iluminação"],
+      buscaEtapa: ["elétrica", "eletrica", "instalações elétricas", "instalacoes eletricas"]
+    },
+    {
+      palavras: ["hidraulica", "hidráulica", "saneamento"],
+      buscaEtapa: ["hidráulica", "hidraulica", "instalações hidráulicas", "instalacoes hidraulicas"]
+    },
+    {
+      palavras: [
+        "locacao", "locação", "andaime", "maquinas", "máquinas",
+        "ferramentas", "casa do construtor"
+      ],
+      buscaEtapa: ["locação", "locacao", "máquinas", "maquinas", "ferramentas"]
+    },
+    {
+      palavras: ["pedreiro", "empreiteiro", "mao de obra", "mão de obra", "diaria", "diária"],
+      buscaEtapa: ["mão de obra", "mao de obra", "diária", "diaria", "empreita"]
+    },
+    {
+      palavras: [
+        "deposito", "depósito", "materiais", "construcao", "construção",
+        "cimento", "areia", "brita"
+      ],
+      buscaEtapa: ["alvenaria", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
+    }
+  ];
+
   let estado = {
     etapas: [],
     pagamentos: [],
@@ -1797,6 +1901,7 @@
   let toastTimer = null;
   let exclusaoPendente = null;
   let swRegistrationAguardando = null;
+  let etapaAlteradaManualmente = false;
 
   const formatarMoeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const formatarNumeroBR = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1839,7 +1944,7 @@
       }
 
       if (!APPS_SCRIPT_WEB_APP_URL) {
-        reject(new Error("Configure APPS_SCRIPT_WEB_APP_URL no index.html para usar no GitHub Pages."));
+        reject(new Error("Configure APPS_SCRIPT_WEB_APP_URL no Index.html para usar no GitHub Pages."));
         return;
       }
 
@@ -2204,12 +2309,25 @@
     }
   }
 
+  function limparPeriodoRelatorio() {
+    document.getElementById("relatorioDataInicio").value = "";
+    document.getElementById("relatorioDataFim").value = "";
+    gerarTextoRelatorioObra();
+  }
+
   function gerarTextoRelatorioObra() {
     const textarea = document.getElementById("textoRelatorioObra");
     if (!textarea) return;
 
     const etapaSelecionada = document.getElementById("relatorioEtapa").value;
     const modo = document.getElementById("relatorioIncluirItens").value;
+    const dataInicio = String(document.getElementById("relatorioDataInicio").value || "").trim();
+    const dataFim = String(document.getElementById("relatorioDataFim").value || "").trim();
+
+    if (dataInicio && dataFim && dataInicio > dataFim) {
+      mostrarToast("⚠️ A data inicial não pode ser maior que a data final.", "alerta");
+    }
+
     const hojeBR = new Date().toLocaleDateString("pt-BR");
     const prog = calcularPercentualObra();
     const cofrinho = calcularSaldoCofrinho();
@@ -2218,9 +2336,14 @@
       ? (estado.etapas || []).filter(e => e.nome === etapaSelecionada)
       : (estado.etapas || []);
 
-    const lancAlvo = etapaSelecionada
-      ? (estado.lancamentos || []).filter(l => l.etapa === etapaSelecionada)
-      : (estado.lancamentos || []);
+    const lancAlvo = (estado.lancamentos || []).filter(l => {
+      if (etapaSelecionada && l.etapa !== etapaSelecionada) return false;
+      const dt = String(l.data || "").trim();
+      if (!dt) return !dataInicio && !dataFim;
+      if (dataInicio && dt < dataInicio) return false;
+      if (dataFim && dt > dataFim) return false;
+      return true;
+    });
 
     let totalPago = 0;
     let totalPendente = 0;
@@ -2237,9 +2360,14 @@
     const totalOrcado = etapasAlvo.reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
     const saldoOrcamento = totalOrcado - totalGeral;
 
+    const inicioBR = dataInicio ? dataInicio.split("-").reverse().join("/") : "início";
+    const fimBR = dataFim ? dataFim.split("-").reverse().join("/") : "hoje";
+    const textoPeriodo = (dataInicio || dataFim) ? `${inicioBR} até ${fimBR}` : "Todo o período";
+
     const linhas = [];
     linhas.push("🏗️ RESUMO FINANCEIRO DA OBRA");
-    linhas.push(`Data do relatório: ${hojeBR}`);
+    linhas.push(`Gerado em: ${hojeBR}`);
+    linhas.push(`Período: ${textoPeriodo}`);
     if (etapaSelecionada) {
       linhas.push(`Escopo: Etapa "${etapaSelecionada}"`);
     } else {
@@ -2275,13 +2403,17 @@
       }
     });
 
-    if (modo === "detalhado" && lancAlvo.length > 0) {
+    if (modo === "detalhado") {
       linhas.push("");
-      linhas.push("🧾 ÚLTIMOS LANÇAMENTOS:");
-      lancAlvo.slice(0, 15).forEach(l => {
-        const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
-        linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
-      });
+      linhas.push(`🧾 LANÇAMENTOS (${lancAlvo.length}):`);
+      if (lancAlvo.length === 0) {
+        linhas.push("• Nenhum lançamento no período selecionado.");
+      } else {
+        lancAlvo.forEach(l => {
+          const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
+          linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
+        });
+      }
     }
 
     textarea.value = linhas.join("\n");
@@ -2315,6 +2447,7 @@
 
   window.onload = () => {
     registrarServiceWorker();
+    registrarEventoSelecaoManualEtapa();
 
     const hoje = new Date();
     document.getElementById("data").valueAsDate = hoje;
@@ -2464,6 +2597,113 @@
     campo.focus();
   }
 
+  function registrarEventoSelecaoManualEtapa() {
+    const selEtapa = document.getElementById("etapa");
+    if (!selEtapa || selEtapa.dataset.listenerAdicionado) return;
+    selEtapa.dataset.listenerAdicionado = "1";
+    selEtapa.addEventListener("change", () => {
+      etapaAlteradaManualmente = true;
+    });
+  }
+
+  function encontrarEtapaPorTermos(termosEtapa) {
+    const etapas = Array.isArray(estado.etapas) ? estado.etapas : [];
+    if (etapas.length === 0 || !Array.isArray(termosEtapa)) return "";
+
+    for (const termo of termosEtapa) {
+      const termoNorm = normalizarNomeEtapa(termo);
+      const exato = etapas.find(e => normalizarNomeEtapa(e.nome) === termoNorm);
+      if (exato) return exato.nome;
+    }
+
+    for (const termo of termosEtapa) {
+      const termoNorm = normalizarNomeEtapa(termo);
+      const parcial = etapas.find(e => normalizarNomeEtapa(e.nome).includes(termoNorm));
+      if (parcial) return parcial.nome;
+    }
+
+    return "";
+  }
+
+  function buscarEtapaPorRegras(textoNormalizado, regras) {
+    if (!textoNormalizado || !Array.isArray(regras)) return "";
+
+    for (const regra of regras) {
+      const bateu = regra.palavras.some(palavra => textoNormalizado.includes(normalizarNomeEtapa(palavra)));
+      if (bateu) {
+        const etapaEncontrada = encontrarEtapaPorTermos(regra.buscaEtapa);
+        if (etapaEncontrada) return etapaEncontrada;
+      }
+    }
+    return "";
+  }
+
+  function aplicarEtapaSeDisponivel(nomeEtapa) {
+    const selEtapa = document.getElementById("etapa");
+    if (!selEtapa || !nomeEtapa) return false;
+    if (Array.from(selEtapa.options).some(o => o.value === nomeEtapa)) {
+      selEtapa.value = nomeEtapa;
+      return true;
+    }
+    return false;
+  }
+
+  function sugerirEtapaPorDescricao(forcar = false) {
+    registrarEventoSelecaoManualEtapa();
+    if (etapaAlteradaManualmente && !forcar) return false;
+
+    const textoDesc = normalizarNomeEtapa(document.getElementById("descricao").value);
+    if (!textoDesc) return false;
+
+    const etapaPorDesc = buscarEtapaPorRegras(textoDesc, REGRAS_ETAPAS_DESCRICAO);
+    if (etapaPorDesc) {
+      return aplicarEtapaSeDisponivel(etapaPorDesc);
+    }
+    return false;
+  }
+
+  function sugerirEtapaPorFornecedor(forcar = false) {
+    registrarEventoSelecaoManualEtapa();
+    if (etapaAlteradaManualmente && !forcar) return false;
+
+    const textoForn = normalizarNomeEtapa(document.getElementById("fornecedor").value);
+    if (!textoForn) return false;
+
+    const etapaPorForn = buscarEtapaPorRegras(textoForn, REGRAS_ETAPAS_FORNECEDOR);
+    if (etapaPorForn) {
+      return aplicarEtapaSeDisponivel(etapaPorForn);
+    }
+    return false;
+  }
+
+  function aoDigitarDescricao() {
+    etapaAlteradaManualmente = false;
+    if (!sugerirEtapaPorDescricao(false)) {
+      sugerirEtapaPorFornecedor(false);
+    }
+  }
+
+  function selecionarDescricaoRapida(texto) {
+    preencherCampoRapido("descricao", texto);
+    etapaAlteradaManualmente = false;
+    if (!sugerirEtapaPorDescricao(true)) {
+      sugerirEtapaPorFornecedor(false);
+    }
+  }
+
+  function aoDigitarFornecedor() {
+    etapaAlteradaManualmente = false;
+    sugerirEtapaPorFornecedor(false);
+    sugerirEtapaPorDescricao(false);
+  }
+
+  function selecionarFornecedorRapido(texto) {
+    preencherCampoRapido("fornecedor", texto);
+    etapaAlteradaManualmente = false;
+    sugerirEtapaPorFornecedor(true);
+    sugerirEtapaPorDescricao(false);
+  }
+
   function atualizarSugestoesRapidas() {
     const contagemForn = {};
     const contagemDesc = {};
@@ -2525,7 +2765,7 @@
           const descCod = encodeURIComponent(desc);
           const qtd = contagemDesc[desc] || 0;
           const titulo = qtd > 0 ? `${desc} (${qtd}x)` : desc;
-          return `<button type="button" class="chip-tag" title="${escapeHtml(titulo)}" onclick="preencherCampoRapido('descricao', decodeURIComponent('${descCod}'))">${escapeHtml(desc)}</button>`;
+          return `<button type="button" class="chip-tag" title="${escapeHtml(titulo)}" onclick="selecionarDescricaoRapida(decodeURIComponent('${descCod}'))">${escapeHtml(desc)}</button>`;
         })
         .join("");
     }
@@ -2548,7 +2788,7 @@
       wrapChipsForn.innerHTML = topFornecedores
         .map(forn => {
           const fornCod = encodeURIComponent(forn);
-          return `<button type="button" class="chip-tag" onclick="preencherCampoRapido('fornecedor', decodeURIComponent('${fornCod}'))">${escapeHtml(forn)}</button>`;
+          return `<button type="button" class="chip-tag" onclick="selecionarFornecedorRapido(decodeURIComponent('${fornCod}'))">${escapeHtml(forn)}</button>`;
         })
         .join("");
     }
@@ -2671,6 +2911,11 @@
     selPag.innerHTML = opcoesPag;
     selFecharPag.innerHTML = opcoesPag;
     if (pagAtual) selPag.value = pagAtual;
+
+    registrarEventoSelecaoManualEtapa();
+    if (!sugerirEtapaPorDescricao(false)) {
+      sugerirEtapaPorFornecedor(false);
+    }
 
     calcularKPIsEEtapas();
     renderizarCotacoes();
@@ -3302,6 +3547,7 @@
   function editarItem(itemCodificado) {
     const item = JSON.parse(decodeURIComponent(itemCodificado));
     anexoSelecionado = null;
+    etapaAlteradaManualmente = true;
     document.getElementById("arquivoComprovante").value = "";
 
     document.getElementById("formTitulo").textContent = "Editando Lançamento";
@@ -3325,6 +3571,7 @@
 
   function limparFormulario() {
     anexoSelecionado = null;
+    etapaAlteradaManualmente = false;
     document.getElementById("formTitulo").textContent = "Novo Gasto Rápido";
     document.getElementById("editId").value = "";
     document.getElementById("editComprovanteUrl").value = "";
