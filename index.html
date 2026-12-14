@@ -1358,7 +1358,7 @@
 
       <div class="form-group">
         <label for="fornecedor">Loja / Depósito / Prestador</label>
-        <input type="text" id="fornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Imobiliária, depósito, pedreiro" oninput="aoDigitarFornecedor()" onchange="aoDigitarFornecedor()">
+        <input type="text" id="fornecedor" list="listaSugestoesFornecedor" placeholder="Ex: JD, Ciklo, Madeireira Santa Rita, Eletroforte..." oninput="aoDigitarFornecedor()" onchange="aoDigitarFornecedor()">
         <div id="chipsFornecedores" class="quick-chips-wrap"></div>
       </div>
 
@@ -1410,7 +1410,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label for="cotFornecedor">Local / Loja / Prestador</label>
-          <input type="text" id="cotFornecedor" list="listaSugestoesFornecedor" placeholder="Ex: Depósito Central, Casa do Construtor...">
+          <input type="text" id="cotFornecedor" list="listaSugestoesFornecedor" placeholder="Ex: JD, Ciklo, Madeireira Santa Rita, Casa do Construtor...">
         </div>
 
         <div class="form-group">
@@ -1787,6 +1787,15 @@
     "mão de obra / empreita"
   ];
 
+  const LOJAS_PADRAO_ITURAMA = [
+    "JD",
+    "Ciklo",
+    "Madeireira Santa Rita",
+    "Eletroforte",
+    "Direta",
+    "Casa do Construtor"
+  ];
+
   const REGRAS_ETAPAS_DESCRICAO = [
     {
       palavras: [
@@ -1798,9 +1807,9 @@
     {
       palavras: [
         "cimento", "areia", "brita", "tijolo", "bloco", "ferro", "aco", "aço",
-        "trelica", "treliça", "cal", "argamassa", "estaca", "sapata", "viga", "laje"
+        "trelica", "treliça", "cal", "argamassa", "estaca", "sapata", "viga", "laje", "reboco"
       ],
-      buscaEtapa: ["alvenaria", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
+      buscaEtapa: ["alvenaria", "reboco", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
     },
     {
       palavras: [
@@ -1845,14 +1854,30 @@
 
   const REGRAS_ETAPAS_FORNECEDOR = [
     {
+      palavras: ["jd"],
+      buscaEtapa: ["alvenaria", "reboco", "alvenaria / reboco", "alvenaria e reboco", "estrutura", "material"]
+    },
+    {
       palavras: [
-        "madeireira", "serralheria", "esquadria", "vidracaria", "vidraçaria",
+        "ciklo", "direta", "constrular", "construrama", "tigrão", "tigrao",
+        "bella casa", "leomassas", "deposito", "depósito", "materiais",
+        "construcao", "construção", "cimento", "areia", "brita"
+      ],
+      buscaEtapa: ["alvenaria", "reboco", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
+    },
+    {
+      palavras: [
+        "madeireira santa rita", "santa rita", "bezerra madeiras", "madeireira",
+        "serralheria", "esquadria", "vidracaria", "vidraçaria",
         "marmoraria", "pintura", "tintas"
       ],
       buscaEtapa: ["acabamento", "pintura", "esquadrias", "cobertura", "telhado"]
     },
     {
-      palavras: ["eletrica", "elétrica", "iluminacao", "iluminação"],
+      palavras: [
+        "eletroforte", "potencia", "potência", "eletrica", "elétrica",
+        "iluminacao", "iluminação"
+      ],
       buscaEtapa: ["elétrica", "eletrica", "instalações elétricas", "instalacoes eletricas"]
     },
     {
@@ -1861,21 +1886,14 @@
     },
     {
       palavras: [
-        "locacao", "locação", "andaime", "maquinas", "máquinas",
-        "ferramentas", "casa do construtor"
+        "casa do construtor", "gm locação", "gm locacao", "locacao", "locação",
+        "andaime", "maquinas", "máquinas", "ferramentas"
       ],
       buscaEtapa: ["locação", "locacao", "máquinas", "maquinas", "ferramentas"]
     },
     {
       palavras: ["pedreiro", "empreiteiro", "mao de obra", "mão de obra", "diaria", "diária"],
       buscaEtapa: ["mão de obra", "mao de obra", "diária", "diaria", "empreita"]
-    },
-    {
-      palavras: [
-        "deposito", "depósito", "materiais", "construcao", "construção",
-        "cimento", "areia", "brita"
-      ],
-      buscaEtapa: ["alvenaria", "estrutura", "fundação", "fundacao", "alvenaria / estrutura", "material"]
     }
   ];
 
@@ -2712,7 +2730,7 @@
       "02 Diaria / Pedreiro",
       "Material"
     ];
-    const setFornecedores = new Set();
+    const setFornecedores = new Set(LOJAS_PADRAO_ITURAMA);
 
     (estado.lancamentos || []).forEach(item => {
       const desc = String(item.descricao || "").trim();
@@ -2773,19 +2791,26 @@
     const dlForn = document.getElementById("listaSugestoesFornecedor");
     if (dlForn) {
       dlForn.innerHTML = Array.from(setFornecedores)
-        .slice(0, 40)
+        .slice(0, 50)
         .map(f => `<option value="${escapeHtml(f)}"></option>`)
         .join("");
     }
 
     const topFornecedores = Object.entries(contagemForn)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
       .map(entry => entry[0]);
+
+    const chipsForn = [...LOJAS_PADRAO_ITURAMA];
+    topFornecedores.forEach(forn => {
+      if (!chipsForn.some(existente => existente.toLowerCase() === forn.toLowerCase())) {
+        chipsForn.push(forn);
+      }
+    });
 
     const wrapChipsForn = document.getElementById("chipsFornecedores");
     if (wrapChipsForn) {
-      wrapChipsForn.innerHTML = topFornecedores
+      wrapChipsForn.innerHTML = chipsForn
+        .slice(0, 8)
         .map(forn => {
           const fornCod = encodeURIComponent(forn);
           return `<button type="button" class="chip-tag" onclick="selecionarFornecedorRapido(decodeURIComponent('${fornCod}'))">${escapeHtml(forn)}</button>`;
