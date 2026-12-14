@@ -68,7 +68,7 @@
       flex-wrap: wrap;
     }
 
-    .btn-sheet, .btn-folder, .btn-users-hdr {
+    .btn-sheet, .btn-folder, .btn-users-hdr, .btn-logout-hdr {
       color: #fff;
       text-decoration: none;
       padding: 8px 10px;
@@ -85,6 +85,7 @@
     .btn-sheet { background: #10b981; }
     .btn-folder { background: #334155; }
     .btn-users-hdr { background: #2563eb; }
+    .btn-logout-hdr { background: #b91c1c; }
 
     .container {
       max-width: 1000px;
@@ -1134,7 +1135,7 @@
       </div>
     </div>
     <div class="btn-row">
-      <button type="button" class="btn-primary" onclick="fazerLogin()">🔓 Entrar</button>
+      <button type="button" id="btnEntrarLogin" class="btn-primary" onclick="fazerLogin()">🔓 Entrar</button>
     </div>
   </div>
 </div>
@@ -1145,6 +1146,7 @@
     <button type="button" class="btn-users-hdr" onclick="abrirModalUsuarios()">👤 Usuários</button>
     <a id="linkPasta" href="#" target="_blank" class="btn-folder">📁 Comprovantes</a>
     <a id="linkPlanilha" href="#" target="_blank" class="btn-sheet">📊 Planilha</a>
+    <button type="button" class="btn-logout-hdr" onclick="sairDoSistema()">🚪 Sair</button>
   </div>
 </header>
 
@@ -1209,8 +1211,12 @@
       <div class="kpi-value" id="kpiTotal">R$ 0,00</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-title">Saldo Orçamento</div>
-      <div class="kpi-value" id="kpiSaldo">R$ 0,00</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div class="kpi-title">🐷 Cofrinho</div>
+        <button type="button" class="btn-outline-sm" style="min-height:24px;padding:0 8px;font-size:0.72rem;" onclick="abrirModalCofrinho()">✏️ Ajustar</button>
+      </div>
+      <div class="kpi-value text-success" id="kpiCofrinho">R$ 0,00</div>
+      <div class="kpi-sub" id="kpiCofrinhoSub">Clique em Ajustar para informar o saldo</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Custo Pago / m²</div>
@@ -1451,6 +1457,33 @@
 
 </div>
 
+<!-- Modal do Cofrinho -->
+<div id="modalCofrinho" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>🐷 Saldo do Cofrinho</h3>
+    <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+      Informe quanto você tem no cofrinho agora (ex.: Mercado Pago). Conforme você lançar gastos com status <strong>Pago</strong> a partir da data base, o valor do card diminui automaticamente.
+    </p>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="inputValorCofrinho">Valor Atual no Cofrinho (R$)</label>
+        <div class="money-input-wrap">
+          <span class="money-prefix">R$</span>
+          <input type="text" id="inputValorCofrinho" inputmode="numeric" placeholder="0,00" oninput="aoDigitarValor(event, 'inputValorCofrinho')">
+        </div>
+      </div>
+      <div class="form-group full">
+        <label for="inputDataBaseCofrinho">Descontar gastos Pagos a partir de:</label>
+        <input type="date" id="inputDataBaseCofrinho">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="salvarCofrinho()">💾 Salvar Cofrinho</button>
+      <button type="button" class="btn-secondary" onclick="fecharModalCofrinho()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal de Usuários e Senha -->
 <div id="modalUsuarios" class="modal-backdrop">
   <div class="modal-card">
@@ -1617,8 +1650,6 @@
 
   const MAX_BYTES_ANEXO = 8 * 1024 * 1024;
   const CHAVE_SESSAO_USUARIO = "OBRA_USUARIO_LOGADO";
-  // Etapas transversais/contínuas que NÃO entram no cálculo de 0% a 100% da obra
-  // (Pintura e Esquadrias permanece INCLUÍDA no cálculo)
   const ETAPAS_EXCLUIDAS_PERCENTUAL = [
     "outros / imprevistos",
     "locação de máquinas/ferramentas",
@@ -1629,7 +1660,6 @@
     "mão de obra"
   ];
 
-  // Etapas sem botão de "Concluir" no card de andamento
   const ETAPAS_SEM_BOTAO_CONCLUIR = [
     "outros / imprevistos",
     "alimentação",
@@ -1651,7 +1681,9 @@
       frenteM: "",
       fundoM: "",
       areaConstruidaM2: "",
-      observacoesTerreno: ""
+      observacoesTerreno: "",
+      cofrinhoValor: 0,
+      cofrinhoDataBase: ""
     }
   };
   let anexoSelecionado = null;
@@ -1755,6 +1787,7 @@
       document.getElementById("loginSenha").value = "";
     }
     document.getElementById("telaLogin").style.display = "flex";
+    setTimeout(() => document.getElementById("loginSenha").focus(), 50);
   }
 
   function ocultarTelaLogin() {
@@ -1765,25 +1798,97 @@
     ocultarErroLogin();
     const usuario = String(document.getElementById("loginUsuario").value || "").trim();
     const senha = String(document.getElementById("loginSenha").value || "").trim();
+    const btnEntrar = document.getElementById("btnEntrarLogin");
 
     if (!usuario || !senha) {
       mostrarErroLogin("Informe o usuário e a senha.");
       return;
     }
 
-    mostrarLoader(true, "Verificando usuário e senha...");
+    if (btnEntrar) {
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = "⏳ Entrando...";
+    }
+
     chamarBackend("autenticarUsuario", { usuario, senha })
-      .then(dados => {
-        sessionStorage.setItem(CHAVE_SESSAO_USUARIO, dados.usuarioLogado || usuario);
+      .then(resAuth => {
+        const nomeLogado = resAuth.usuarioLogado || usuario;
+        sessionStorage.setItem(CHAVE_SESSAO_USUARIO, nomeLogado);
+        if (Array.isArray(resAuth.usuarios)) {
+          estado.usuarios = resAuth.usuarios;
+        }
         document.getElementById("loginSenha").value = "";
         ocultarTelaLogin();
-        atualizarTela(dados);
-        mostrarToast("✅ Bem-vindo, " + (dados.usuarioLogado || usuario) + "!");
+        mostrarToast("✅ Bem-vindo, " + nomeLogado + "!");
+
+        mostrarLoader(true, "Carregando dados da obra...");
+        return chamarBackend("carregarDadosSistema").then(atualizarTela);
       })
       .catch(err => {
         mostrarLoader(false);
         mostrarErroLogin(err && err.message ? err.message : "Usuário ou senha inválidos.");
+      })
+      .finally(() => {
+        if (btnEntrar) {
+          btnEntrar.disabled = false;
+          btnEntrar.textContent = "🔓 Entrar";
+        }
       });
+  }
+
+  function sairDoSistema() {
+    sessionStorage.removeItem(CHAVE_SESSAO_USUARIO);
+    fecharModalUsuarios();
+    exibirTelaLogin(true);
+    mostrarToast("👋 Você saiu do sistema.");
+  }
+
+  function abrirModalCofrinho() {
+    const d = estado.dadosObra || {};
+    const valorAtual = Number(d.cofrinhoValor || 0);
+    definirValorFormatado(valorAtual, "inputValorCofrinho");
+
+    const hojeStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("inputDataBaseCofrinho").value = d.cofrinhoDataBase || hojeStr;
+    document.getElementById("modalCofrinho").style.display = "flex";
+    setTimeout(() => document.getElementById("inputValorCofrinho").focus(), 60);
+  }
+
+  function fecharModalCofrinho() {
+    document.getElementById("modalCofrinho").style.display = "none";
+  }
+
+  function salvarCofrinho() {
+    const valor = obterValorNumericoCampo("inputValorCofrinho");
+    const dataBase = document.getElementById("inputDataBaseCofrinho").value || new Date().toISOString().slice(0, 10);
+
+    fecharModalCofrinho();
+    mostrarLoader(true, "Salvando valor do cofrinho...");
+
+    chamarBackend("salvarCofrinhoObra", { valor, dataBase })
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("🐷 Cofrinho atualizado!");
+      })
+      .catch(tratarErro);
+  }
+
+  function calcularSaldoCofrinho() {
+    const d = estado.dadosObra || {};
+    const baseValor = Number(d.cofrinhoValor || 0);
+    const dataBase = String(d.cofrinhoDataBase || "").trim();
+
+    let gastosDescontados = 0;
+    (estado.lancamentos || []).forEach(l => {
+      if (l.status !== "Pago") return;
+      const dataLanc = String(l.data || "").trim();
+      if (!dataBase || !dataLanc || dataLanc >= dataBase) {
+        gastosDescontados += Number(l.valor || 0);
+      }
+    });
+
+    const saldoAtual = baseValor - gastosDescontados;
+    return { baseValor, gastosDescontados, saldoAtual };
   }
 
   function abrirModalUsuarios() {
@@ -2361,16 +2466,19 @@
     });
 
     const totalGasto = pago + pendente;
-    const orcamentoTotal = estado.etapas.reduce((acc, e) => acc + e.orcamento, 0);
-    const saldo = orcamentoTotal - totalGasto;
 
     document.getElementById("kpiPago").textContent = formatarMoeda(pago);
     document.getElementById("kpiPendente").textContent = formatarMoeda(pendente);
     document.getElementById("kpiTotal").textContent = formatarMoeda(totalGasto);
 
-    const elSaldo = document.getElementById("kpiSaldo");
-    elSaldo.textContent = formatarMoeda(saldo);
-    elSaldo.className = "kpi-value " + (saldo >= 0 ? "text-success" : "text-danger");
+    const cofrinho = calcularSaldoCofrinho();
+    const elCofrinho = document.getElementById("kpiCofrinho");
+    const elCofrinhoSub = document.getElementById("kpiCofrinhoSub");
+    elCofrinho.textContent = formatarMoeda(cofrinho.saldoAtual);
+    elCofrinho.className = "kpi-value " + (cofrinho.saldoAtual >= 0 ? "text-success" : "text-danger");
+    elCofrinhoSub.textContent = cofrinho.baseValor > 0
+      ? `Base: ${formatarMoeda(cofrinho.baseValor)} • Gasto: -${formatarMoeda(cofrinho.gastosDescontados)}`
+      : "Clique em Ajustar para informar o saldo";
 
     const prog = calcularPercentualObra();
     document.getElementById("kpiProgressoObra").textContent = prog.pct + "%";
