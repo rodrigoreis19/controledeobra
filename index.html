@@ -1490,7 +1490,7 @@
   <!-- Card / Painel de Orçamentos (Cotações de Locais) -->
   <div id="secOrcamentos" class="panel">
     <h2 class="panel-collapsible-header" onclick="alternarPainelOrcamentos()" role="button" tabindex="0" aria-expanded="true">
-      <span>📋 Orçamentos / Cotações de Locais</span>
+      <span id="cotFormTitulo">📋 Orçamentos / Cotações de Locais</span>
       <span style="display:inline-flex;align-items:center;gap:8px;">
         <span id="contadorCotacoes" style="font-size:0.8rem;color:var(--muted);font-weight:700;">0 cotações</span>
         <span id="toggleOrcamentosIcon" class="toggle-pill">▲ Minimizar</span>
@@ -1498,6 +1498,8 @@
     </h2>
 
     <div class="panel-collapsible-body">
+      <input type="hidden" id="cotEditId">
+
       <div class="form-grid">
         <div class="form-group">
           <label for="cotFornecedor">Local / Loja / Prestador</label>
@@ -1548,7 +1550,8 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn-primary" onclick="salvarNovaCotacao()">➕ Registrar Orçamento</button>
+        <button type="button" id="btnSalvarCotacao" class="btn-primary" onclick="salvarNovaCotacao()">➕ Registrar Orçamento</button>
+        <button type="button" id="btnCancelarCotacao" class="btn-secondary" style="display:none;" onclick="cancelarEdicaoCotacao()">Cancelar</button>
       </div>
 
       <div id="resumoCotacoesBar" class="cotacao-resumo-bar" style="display:none;">
@@ -2557,6 +2560,53 @@
     }
   }
 
+  function parsearMoedaBR(texto) {
+    const limpo = String(texto || "")
+      .replace(/R\$/gi, "")
+      .replace(/\s+/g, "")
+      .replace(/\./g, "")
+      .replace(",", ".");
+    const num = parseFloat(limpo);
+    return isNaN(num) ? 0 : num;
+  }
+
+  function extrairItensDaObservacao(obsTexto, descricaoFallback, valorFallback) {
+    const obs = String(obsTexto || "");
+    const matchItens = obs.match(/Itens:\s*(.+)$/);
+
+    if (matchItens && matchItens[1]) {
+      const partes = matchItens[1].split(" | ").map(s => s.trim()).filter(Boolean);
+      const itensExtraidos = partes.map(parte => {
+        const matchValor = parte.match(/:\s*(R\$\s*[\d.,]+)$/);
+        const valorItem = matchValor ? parsearMoedaBR(matchValor[1]) : 0;
+        let semValor = matchValor ? parte.slice(0, matchValor.index).trim() : parte;
+
+        let qtd = "1";
+        let descricao = semValor;
+        const matchQtd = semValor.match(/^([\d,]+(?:\.\d+)?)\s*x\s+(.+)$/i);
+        if (matchQtd) {
+          qtd = matchQtd[1].replace(",", ".");
+          descricao = matchQtd[2].trim();
+        }
+        return { qtd, descricao, valor: valorItem };
+      }).filter(it => it.descricao || it.valor > 0);
+
+      const obsSemItens = obs.slice(0, matchItens.index).replace(/\s*•\s*$/, "").trim();
+      if (itensExtraidos.length > 0) {
+        return { itens: itensExtraidos, obsLimpa: obsSemItens };
+      }
+    }
+
+    return {
+      itens: [{
+        qtd: "1",
+        descricao: descricaoFallback || "",
+        valor: Number(valorFallback || 0)
+      }],
+      obsLimpa: obs
+    };
+  }
+
   function alternarPainelRelatorio(forcarExpandir) {
     const painel = document.getElementById("secRelatorio");
     const icone = document.getElementById("toggleRelatorioIcon");
@@ -3402,9 +3452,55 @@
     }).join("");
   }
 
+  function editarCotacao(cotId) {
+    const cot = (estado.cotacoes || []).find(item => String(item.id) === String(cotId));
+    if (!cot) return;
+
+    alternarPainelOrcamentos(true);
+
+    document.getElementById("cotEditId").value = cot.id;
+    document.getElementById("cotFormTitulo").textContent = "✏️ Editando Orçamento";
+    document.getElementById("btnSalvarCotacao").textContent = "💾 Salvar Alterações";
+    document.getElementById("btnCancelarCotacao").style.display = "inline-block";
+
+    document.getElementById("cotFornecedor").value = cot.fornecedor || "";
+    document.getElementById("cotEtapaSugerida").value = cot.etapaSugerida || "";
+    document.getElementById("cotData").value = cot.data || new Date().toISOString().slice(0, 10);
+
+    const { itens, obsLimpa } = extrairItensDaObservacao(cot.observacoes, cot.descricao, cot.valor);
+    document.getElementById("cotObs").value = obsLimpa;
+
+    const lista = document.getElementById("listaItensCotacao");
+    if (lista) lista.innerHTML = "";
+    contadorItensCotacao = 0;
+    itens.forEach(it => adicionarLinhaItemCotacao(it));
+
+    document.getElementById("cotDescricao").value = cot.descricao || "";
+    definirValorFormatado(cot.valor, "cotValor");
+
+    irParaSecao("secOrcamentos", "navOrcamentos");
+    setTimeout(() => document.getElementById("cotFornecedor").focus(), 120);
+  }
+
+  function cancelarEdicaoCotacao() {
+    document.getElementById("cotEditId").value = "";
+    document.getElementById("cotFormTitulo").textContent = "📋 Orçamentos / Cotações de Locais";
+    document.getElementById("btnSalvarCotacao").textContent = "➕ Registrar Orçamento";
+    document.getElementById("btnCancelarCotacao").style.display = "none";
+
+    document.getElementById("cotFornecedor").value = "";
+    document.getElementById("cotDescricao").value = "";
+    definirValorFormatado(0, "cotValor");
+    document.getElementById("cotEtapaSugerida").value = "";
+    document.getElementById("cotData").valueAsDate = new Date();
+    document.getElementById("cotObs").value = "";
+    resetarItensCotacao();
+  }
+
   function salvarNovaCotacao() {
     recalcularTotalItensCotacao();
 
+    const idEdicao = String(document.getElementById("cotEditId").value || "").trim();
     const fornecedor = document.getElementById("cotFornecedor").value.trim();
     const { itens } = coletarItensCotacao();
     const descricao = document.getElementById("cotDescricao").value.trim();
@@ -3425,6 +3521,7 @@
     }
 
     const payload = {
+      id: idEdicao,
       fornecedor: fornecedor,
       descricao: descricao,
       valor: valorNum,
@@ -3433,17 +3530,13 @@
       observacoes: obsFinal
     };
 
-    mostrarLoader(true, "Salvando orçamento...");
-    document.getElementById("cotFornecedor").value = "";
-    document.getElementById("cotDescricao").value = "";
-    definirValorFormatado(0, "cotValor");
-    document.getElementById("cotObs").value = "";
-    resetarItensCotacao();
+    mostrarLoader(true, idEdicao ? "Salvando alterações do orçamento..." : "Salvando orçamento...");
+    cancelarEdicaoCotacao();
 
     chamarBackend("salvarCotacao", payload)
       .then(dados => {
         atualizarTela(dados);
-        mostrarToast("✅ Orçamento registrado!");
+        mostrarToast(idEdicao ? "✅ Orçamento atualizado!" : "✅ Orçamento registrado!");
       })
       .catch(tratarErro);
   }
@@ -3550,6 +3643,7 @@
             ${badgeHtml}
             <div class="tx-btns">
               ${acaoFecharHtml}
+              <button type="button" class="icon-action" onclick="editarCotacao('${escapeHtml(c.id)}')">✏️ Editar</button>
               <button type="button" class="icon-action" onclick="solicitarExclusaoCotacao('${escapeHtml(c.id)}')">🗑️ Excluir</button>
             </div>
           </div>
