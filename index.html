@@ -197,6 +197,105 @@
       background: #15803d;
     }
 
+    .alerta-parcela-acoes {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-ver-parcelas {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 36px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ver-parcelas:hover {
+      background: #1e293b;
+    }
+
+    .lista-parcelas-detalhe {
+      display: none;
+      width: 100%;
+      flex-basis: 100%;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lista-parcelas-detalhe.aberta {
+      display: flex;
+    }
+
+    .linha-parcela-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 0.8rem;
+    }
+
+    .linha-parcela-item.paga {
+      opacity: 0.78;
+      border-left: 3px solid #22c55e;
+    }
+
+    .controles-baixa-parcela {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .input-valor-parcela {
+      width: 105px !important;
+      min-width: 105px !important;
+      min-height: 34px !important;
+      padding: 4px 8px !important;
+      font-size: 0.82rem !important;
+      font-weight: 700;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    .btn-pagar-parcela-item {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      min-height: 34px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pagar-parcela-item:hover {
+      background: #15803d;
+    }
+
+    .badge-parcela-paga {
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
     .box-parcelamento-credito {
       display: none;
       margin-top: 8px;
@@ -2370,6 +2469,14 @@
     return num > 0 ? num.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " m²" : "—";
   };
 
+  function obterDataHojeIso() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoje.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+  }
+
   function mostrarToast(mensagem, tipo = "sucesso") {
     const el = document.getElementById("toastNotificacao");
     if (!el) return;
@@ -2448,6 +2555,29 @@
   /* =========================================================================
      [BLOCO 2B] PARCELAMENTO NO CRÉDITO, ALERTAS NO TOPO E BAIXA DE PARCELA
      ========================================================================= */
+  const parcelasExpandidasIds = new Set();
+
+  function alternarDetalhesParcelas(lancId) {
+    const key = String(lancId || "");
+    if (!key) return;
+    if (parcelasExpandidasIds.has(key)) {
+      parcelasExpandidasIds.delete(key);
+    } else {
+      parcelasExpandidasIds.add(key);
+    }
+    const el = document.getElementById("detalheParcelas_" + key);
+    if (el) {
+      el.classList.toggle("aberta", parcelasExpandidasIds.has(key));
+    }
+  }
+
+  function aoDigitarValorParcela(evento) {
+    const campo = evento && evento.target ? evento.target : null;
+    if (!campo) return;
+    const digitos = String(campo.value || "").replace(/\D/g, "");
+    campo.value = digitos ? formatarNumeroBR(Number(digitos) / 100) : "";
+  }
+
   function isPagamentoCreditoSelecionado() {
     const selPag = document.getElementById("pagamento");
     if (!selPag) return false;
@@ -2493,7 +2623,7 @@
       ? []
       : Array.from(grid.querySelectorAll("input[type='date']")).map(i => i.value);
 
-    const dataBaseStr = String(document.getElementById("data")?.value || "").trim();
+    const dataBaseStr = normalizarDataParaIso(document.getElementById("data")?.value || "");
     const partes = dataBaseStr.split("-");
     const baseDate = partes.length === 3
       ? new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 12, 0, 0)
@@ -2502,7 +2632,10 @@
     grid.innerHTML = "";
     for (let i = 0; i < qtd; i++) {
       const dt = new Date(baseDate.getFullYear(), baseDate.getMonth() + i, baseDate.getDate(), 12, 0, 0);
-      const isoPadrao = dt.toISOString().split("T")[0];
+      const ano = dt.getFullYear();
+      const mes = String(dt.getMonth() + 1).padStart(2, "0");
+      const dia = String(dt.getDate()).padStart(2, "0");
+      const isoPadrao = `${ano}-${mes}-${dia}`;
       const valorFinal = datasAnteriores[i] || isoPadrao;
 
       const item = document.createElement("div");
@@ -2523,7 +2656,7 @@
     const totalNum = Number(valorTotal) || 0;
     const parcelaBase = Number((totalNum / qtd).toFixed(2));
     let acumulado = 0;
-    const hojeIso = new Date().toISOString().slice(0, 10);
+    const hojeIso = obterDataHojeIso();
     const statusLanc = document.getElementById("status")?.value;
 
     const parcelas = [];
@@ -2545,22 +2678,36 @@
     return parcelas;
   }
 
-  function diasAteVencimento(dataIso) {
-    if (!dataIso) return 999;
-    const limpo = String(dataIso).slice(0, 10);
-    const partes = limpo.split("-");
+  function normalizarDataParaIso(valorData) {
+    if (!valorData) return "";
+    const str = String(valorData).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      return str.slice(0, 10);
+    }
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+      const [dia, mes, ano] = str.split("/");
+      return `${ano}-${mes}-${dia}`;
+    }
+    return str.slice(0, 10);
+  }
+
+  function diasAteVencimento(dataValor) {
+    const iso = normalizarDataParaIso(dataValor);
+    if (!iso) return 999;
+    const partes = iso.split("-");
     if (partes.length !== 3) return 999;
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     const venc = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 0, 0, 0);
+    if (isNaN(venc.getTime())) return 999;
     return Math.round((venc - hoje) / 86400000);
   }
 
   function formatarDataIsoBR(dataIso) {
-    if (!dataIso) return "--/--/----";
-    const limpo = String(dataIso).slice(0, 10);
-    const p = limpo.split("-");
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : limpo;
+    const iso = normalizarDataParaIso(dataIso);
+    if (!iso) return "--/--/----";
+    const p = iso.split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
   }
 
   function renderizarAlertasParcelasTopo() {
@@ -2594,6 +2741,7 @@
       const proxima = pendentes[0];
       const restantes = pendentes.length;
       const total = Number(proxima.totalParcelas || listaParc.length || 1);
+      const pagasCount = listaParc.length - restantes;
       const dias = diasAteVencimento(proxima.vencimento);
       const nomeItem = proxima.descricao || proxima.fornecedor || "Compra no crédito";
 
@@ -2610,6 +2758,53 @@
           : `⚠️ ATENÇÃO (faltam ${dias} dia(s)): Parcela ${proxima.numeroParcela}ª/${total} vence em ${formatarDataIsoBR(proxima.vencimento)}`;
       }
 
+      const estaAberta = parcelasExpandidasIds.has(lancId);
+      const linhasHtml = listaParc.map(p => {
+        const ehPaga = String(p.status || "").toLowerCase() === "pago";
+        const numParc = Number(p.numeroParcela || 1);
+        const valorParc = Number(p.valor || 0);
+        const inputId = `valParc_${lancId}_${numParc}`;
+        const dataPagRaw = p.pagoEm || p.dataPagamento || "";
+
+        if (ehPaga) {
+          const pagoInfo = dataPagRaw ? ` • Pago em ${escapeHtml(formatarDataIsoBR(dataPagRaw))}` : "";
+          return `
+            <div class="linha-parcela-item paga">
+              <div>
+                <strong>${numParc}ª/${total}</strong> — Venc: ${escapeHtml(formatarDataIsoBR(p.vencimento))} • <strong>${escapeHtml(formatarMoeda(valorParc))}</strong>${pagoInfo}
+              </div>
+              <span class="badge-parcela-paga">✅ Paga</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="linha-parcela-item">
+            <div>
+              <strong>${numParc}ª/${total}</strong> — Venc: ${escapeHtml(formatarDataIsoBR(p.vencimento))} • Previsto: <strong>${escapeHtml(formatarMoeda(valorParc))}</strong>
+            </div>
+            <div class="controles-baixa-parcela">
+              <input
+                type="text"
+                id="${escapeHtml(inputId)}"
+                class="input-valor-parcela"
+                inputmode="numeric"
+                value="${escapeHtml(formatarNumeroBR(valorParc))}"
+                aria-label="Valor pago da ${numParc}ª parcela"
+                oninput="aoDigitarValorParcela(event)"
+              >
+              <button
+                type="button"
+                class="btn-pagar-parcela-item"
+                onclick="marcarParcelaComoPaga('${escapeHtml(lancId)}', '${escapeHtml(p.parcelaId || "")}', ${numParc}, '${escapeHtml(inputId)}')"
+              >
+                ✅ Pagar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
       cards.push({
         dias,
         html: `
@@ -2622,13 +2817,25 @@
                 ${escapeHtml(textoPrazo)} • Valor: <strong>${escapeHtml(formatarMoeda(proxima.valor))}</strong>
               </span>
             </div>
-            <button
-              type="button"
-              class="btn-parcela-paga"
-              onclick="marcarParcelaComoPaga('${escapeHtml(lancId)}', '${escapeHtml(proxima.parcelaId || "")}', ${Number(proxima.numeroParcela || 1)})"
-            >
-              ✅ Marcar como paga
-            </button>
+            <div class="alerta-parcela-acoes">
+              <button
+                type="button"
+                class="btn-ver-parcelas"
+                onclick="alternarDetalhesParcelas('${escapeHtml(lancId)}')"
+              >
+                📋 Parcelas (${pagasCount}/${total})
+              </button>
+              <button
+                type="button"
+                class="btn-parcela-paga"
+                onclick="marcarParcelaComoPaga('${escapeHtml(lancId)}', '${escapeHtml(proxima.parcelaId || "")}', ${Number(proxima.numeroParcela || 1)})"
+              >
+                ✅ Marcar próxima paga
+              </button>
+            </div>
+            <div id="detalheParcelas_${escapeHtml(lancId)}" class="lista-parcelas-detalhe ${estaAberta ? "aberta" : ""}">
+              ${linhasHtml}
+            </div>
           </div>
         `
       });
@@ -2647,12 +2854,32 @@
       cards.map(c => c.html).join("");
   }
 
-  function marcarParcelaComoPaga(lancamentoId, parcelaId, numeroParcela) {
+  function marcarParcelaComoPaga(lancamentoId, parcelaId, numeroParcela, inputValorId) {
+    let valorPagoInformado = null;
+    if (inputValorId) {
+      const elInput = document.getElementById(inputValorId);
+      if (elInput) {
+        const digitos = String(elInput.value || "").replace(/\D/g, "");
+        if (digitos) {
+          valorPagoInformado = Number(digitos) / 100;
+        }
+      }
+    }
+
     mostrarLoader(true, "Marcando parcela como paga...");
-    chamarBackend("marcarParcelaPaga", { lancamentoId, parcelaId, numeroParcela })
+    chamarBackend("marcarParcelaPaga", {
+      lancamentoId,
+      parcelaId,
+      numeroParcela,
+      valorPago: valorPagoInformado
+    })
       .then(dados => {
         atualizarTela(dados);
-        mostrarToast("✅ Parcela marcada como paga!");
+        mostrarToast(
+          valorPagoInformado !== null
+            ? `✅ Parcela paga (${formatarMoeda(valorPagoInformado)}) e lançada no histórico!`
+            : "✅ Parcela paga e lançada no histórico!"
+        );
       })
       .catch(tratarErro);
   }
@@ -2837,7 +3064,7 @@
     const valorAtual = Number(d.cofrinhoValor || 0);
     definirValorFormatado(valorAtual, "inputValorCofrinho");
 
-    const hojeStr = new Date().toISOString().slice(0, 10);
+    const hojeStr = obterDataHojeIso();
     document.getElementById("inputDataBaseCofrinho").value = d.cofrinhoDataBase || hojeStr;
     document.getElementById("modalCofrinho").style.display = "flex";
     setTimeout(() => document.getElementById("inputValorCofrinho").focus(), 60);
@@ -2849,7 +3076,7 @@
 
   function salvarCofrinho() {
     const valor = obterValorNumericoCampo("inputValorCofrinho");
-    const dataBase = document.getElementById("inputDataBaseCofrinho").value || new Date().toISOString().slice(0, 10);
+    const dataBase = document.getElementById("inputDataBaseCofrinho").value || obterDataHojeIso();
 
     fecharModalCofrinho();
     mostrarLoader(true, "Salvando valor do cofrinho...");
@@ -2865,12 +3092,12 @@
   function calcularSaldoCofrinho() {
     const d = estado.dadosObra || {};
     const baseValor = Number(d.cofrinhoValor || 0);
-    const dataBase = String(d.cofrinhoDataBase || "").trim();
+    const dataBase = normalizarDataParaIso(d.cofrinhoDataBase || "");
 
     let gastosDescontados = 0;
     (estado.lancamentos || []).forEach(l => {
       if (l.status !== "Pago") return;
-      const dataLanc = String(l.data || "").trim();
+      const dataLanc = normalizarDataParaIso(l.data || "");
       if (!dataBase || !dataLanc || dataLanc >= dataBase) {
         gastosDescontados += Number(l.valor || 0);
       }
@@ -3523,7 +3750,7 @@
 
     document.getElementById("cotFornecedor").value = cot.fornecedor || "";
     document.getElementById("cotEtapaSugerida").value = cot.etapaSugerida || "";
-    document.getElementById("cotData").value = cot.data || new Date().toISOString().slice(0, 10);
+    document.getElementById("cotData").value = normalizarDataParaIso(cot.data) || obterDataHojeIso();
 
     const { itens, obsLimpa } = extrairItensDaObservacao(cot.observacoes, cot.descricao, cot.valor);
     document.getElementById("cotObs").value = obsLimpa;
@@ -3550,7 +3777,7 @@
     document.getElementById("cotDescricao").value = "";
     definirValorFormatado(0, "cotValor");
     document.getElementById("cotEtapaSugerida").value = "";
-    document.getElementById("cotData").valueAsDate = new Date();
+    document.getElementById("cotData").value = obterDataHojeIso();
     document.getElementById("cotObs").value = "";
     resetarItensCotacao();
   }
@@ -3649,7 +3876,7 @@
     });
 
     lista.innerHTML = cotacoes.map(c => {
-      const dataBR = c.data ? c.data.split("-").reverse().join("/") : "-";
+      const dataBR = c.data ? formatarDataIsoBR(c.data) : "-";
       const estaFechado = c.status === "Fechado";
       const valorAtual = Number(c.valor || 0);
       const chaveGrupo = !estaFechado ? obterChaveComparacaoCotacao(c) : "";
@@ -3728,7 +3955,7 @@
 
     definirValorFormatado(cot.valor, "fecharValor");
     document.getElementById("fecharStatus").value = "Pago";
-    document.getElementById("fecharData").valueAsDate = new Date();
+    document.getElementById("fecharData").value = obterDataHojeIso();
     document.getElementById("fecharObs").value = cot.observacoes || "";
 
     document.getElementById("modalFecharCotacao").style.display = "flex";
@@ -3986,8 +4213,8 @@
 
     const etapaSelecionada = document.getElementById("relatorioEtapa").value;
     const modo = document.getElementById("relatorioIncluirItens").value;
-    const dataInicio = String(document.getElementById("relatorioDataInicio").value || "").trim();
-    const dataFim = String(document.getElementById("relatorioDataFim").value || "").trim();
+    const dataInicio = normalizarDataParaIso(document.getElementById("relatorioDataInicio").value);
+    const dataFim = normalizarDataParaIso(document.getElementById("relatorioDataFim").value);
 
     if (dataInicio && dataFim && dataInicio > dataFim) {
       mostrarToast("⚠️ A data inicial não pode ser maior que a data final.", "alerta");
@@ -4003,7 +4230,7 @@
 
     const lancAlvo = (estado.lancamentos || []).filter(l => {
       if (etapaSelecionada && l.etapa !== etapaSelecionada) return false;
-      const dt = String(l.data || "").trim();
+      const dt = normalizarDataParaIso(l.data || "");
       if (!dt) return !dataInicio && !dataFim;
       if (dataInicio && dt < dataInicio) return false;
       if (dataFim && dt > dataFim) return false;
@@ -4025,8 +4252,8 @@
     const totalOrcado = etapasAlvo.reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
     const saldoOrcamento = totalOrcado - totalGeral;
 
-    const inicioBR = dataInicio ? dataInicio.split("-").reverse().join("/") : "início";
-    const fimBR = dataFim ? dataFim.split("-").reverse().join("/") : "hoje";
+    const inicioBR = dataInicio ? formatarDataIsoBR(dataInicio) : "início";
+    const fimBR = dataFim ? formatarDataIsoBR(dataFim) : "hoje";
     const textoPeriodo = (dataInicio || dataFim) ? `${inicioBR} até ${fimBR}` : "Todo o período";
 
     const linhas = [];
@@ -4075,7 +4302,7 @@
         linhas.push("• Nenhum lançamento no período selecionado.");
       } else {
         lancAlvo.forEach(l => {
-          const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
+          const dt = l.data ? formatarDataIsoBR(l.data) : "-";
           linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
         });
       }
@@ -4294,7 +4521,7 @@
     }
 
     tbody.innerHTML = filtrados.map(l => {
-      const dataBR = l.data ? l.data.split("-").reverse().join("/") : "-";
+      const dataBR = l.data ? formatarDataIsoBR(l.data) : "-";
       const badgeClass = l.status === "Pago" ? "badge-pago" : "badge-pendente";
       const itemCodificado = encodeURIComponent(JSON.stringify(l));
       const anexoHtml = l.comprovanteUrl
@@ -4323,7 +4550,7 @@
     }).join("");
 
     mobileList.innerHTML = filtrados.map(l => {
-      const dataBR = l.data ? l.data.split("-").reverse().join("/") : "-";
+      const dataBR = l.data ? formatarDataIsoBR(l.data) : "-";
       const badgeClass = l.status === "Pago" ? "badge-pago" : "badge-pendente";
       const itemCodificado = encodeURIComponent(JSON.stringify(l));
       const anexoMobileHtml = l.comprovanteUrl
@@ -4415,7 +4642,7 @@
     document.getElementById("formTitulo").textContent = "Editando Lançamento";
     document.getElementById("editId").value = item.id;
     document.getElementById("editComprovanteUrl").value = item.comprovanteUrl || "";
-    document.getElementById("data").value = item.data;
+    document.getElementById("data").value = normalizarDataParaIso(item.data) || obterDataHojeIso();
     document.getElementById("etapa").value = item.etapa;
     document.getElementById("descricao").value = item.descricao;
     document.getElementById("metragemM2").value = item.metragemM2 > 0 ? item.metragemM2 : "";
@@ -4427,6 +4654,27 @@
     document.getElementById("btnCancelar").style.display = "inline-block";
 
     aoMudarFormaPagamento();
+
+    const parcelasDoItem = (estado.parcelasCredito || [])
+      .filter(p => String(p.lancamentoId || "") === String(item.id || ""))
+      .sort((a, b) => Number(a.numeroParcela) - Number(b.numeroParcela));
+
+    if (parcelasDoItem.length > 0 && isPagamentoCreditoSelecionado()) {
+      const selQtd = document.getElementById("qtdParcelasCredito");
+      const qtdTotal = Number(parcelasDoItem[0].totalParcelas || parcelasDoItem.length);
+      if (selQtd && Array.from(selQtd.options).some(o => Number(o.value) === qtdTotal)) {
+        selQtd.value = String(qtdTotal);
+      }
+      gerarCamposVencimentoCredito(true);
+      const inputsVenc = Array.from(document.querySelectorAll(".input-venc-credito"));
+      parcelasDoItem.forEach((p, idx) => {
+        const isoVenc = normalizarDataParaIso(p.vencimento);
+        if (inputsVenc[idx] && isoVenc) {
+          inputsVenc[idx].value = isoVenc;
+        }
+      });
+    }
+
     atualizarCustoPorM2();
     renderizarBoxAnexo();
     irParaSecao("secLancamento", "navLancamento");
@@ -4439,7 +4687,7 @@
     document.getElementById("editId").value = "";
     document.getElementById("editComprovanteUrl").value = "";
     document.getElementById("arquivoComprovante").value = "";
-    document.getElementById("data").valueAsDate = new Date();
+    document.getElementById("data").value = obterDataHojeIso();
     document.getElementById("descricao").value = "";
     document.getElementById("metragemM2").value = "";
     document.getElementById("fornecedor").value = "";
@@ -4528,10 +4776,10 @@
     registrarEventoSelecaoManualEtapa();
     resetarItensCotacao();
 
-    const hoje = new Date();
-    document.getElementById("data").valueAsDate = hoje;
-    document.getElementById("cotData").valueAsDate = hoje;
-    document.getElementById("fecharData").valueAsDate = hoje;
+    const hojeIso = obterDataHojeIso();
+    document.getElementById("data").value = hojeIso;
+    document.getElementById("cotData").value = hojeIso;
+    document.getElementById("fecharData").value = hojeIso;
     definirStatus("Pago");
     aoMudarFormaPagamento();
 
