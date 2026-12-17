@@ -126,6 +126,107 @@
       max-width: 100%;
     }
 
+    /* Alertas de Parcelas no Topo */
+    .painel-alertas-parcelas {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      max-width: 100%;
+    }
+
+    .alertas-topo-titulo {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+    }
+
+    .alerta-parcela-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border-left: 4px solid #38bdf8;
+      font-size: 0.86rem;
+    }
+
+    .alerta-parcela-card.atencao-3dias {
+      border-left-color: #f59e0b;
+      background: #2b210e;
+    }
+
+    .alerta-parcela-card.vencida {
+      border-left-color: #ef4444;
+      background: #2d1216;
+    }
+
+    .alerta-parcela-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .btn-parcela-paga {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 36px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-parcela-paga:hover {
+      background: #15803d;
+    }
+
+    .box-parcelamento-credito {
+      display: none;
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+    }
+
+    .grid-vencimentos-credito {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-vencimento-credito {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .item-vencimento-credito input[type="date"] {
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
     .container {
       width: 100%;
       max-width: 1000px;
@@ -1434,7 +1535,7 @@
     }
 
     @media print {
-      header, .bottom-nav, .update-banner, .terreno-banner, #painelTerreno,
+      header, .bottom-nav, .update-banner, .terreno-banner, #painelAlertasParcelas, #painelTerreno,
       .kpi-grid, #secLancamento, #secOrcamentos, #secEtapas, #secHistorico,
       #btnCopiarResumo, #btnImprimirResumo, .toast-box, #loader {
         display: none !important;
@@ -1512,6 +1613,11 @@
     <span>🆕 Nova versão do aplicativo disponível!</span>
     <button type="button" class="btn-success-sm" onclick="aplicarAtualizacaoApp()">Atualizar agora</button>
   </div>
+
+  <!-- =====================================================================
+       [ALERTA NO TOPO] PARCELAS PENDENTES E AVISO DE 3 DIAS ANTES
+       ===================================================================== -->
+  <div id="painelAlertasParcelas" class="painel-alertas-parcelas"></div>
 
   <!-- =====================================================================
        [SEÇÃO 1] TERRENO, METRAGENS E RESUMO (KPIs)
@@ -1651,12 +1757,27 @@
 
       <div class="form-group">
         <label for="pagamento">Forma de Pagamento</label>
-        <select id="pagamento"></select>
+        <select id="pagamento" onchange="aoMudarFormaPagamento()"></select>
+        <div id="boxParcelamentoCredito" class="box-parcelamento-credito">
+          <label for="qtdParcelasCredito">💳 Em quantas vezes quer parcelar no crédito?</label>
+          <select id="qtdParcelasCredito" onchange="gerarCamposVencimentoCredito()">
+            <option value="1">1x</option>
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+            <option value="4">4x</option>
+            <option value="5">5x</option>
+            <option value="6">6x</option>
+            <option value="8">8x</option>
+            <option value="10">10x</option>
+            <option value="12">12x</option>
+          </select>
+          <div id="gridVencimentosCredito" class="grid-vencimentos-credito"></div>
+        </div>
       </div>
 
       <div class="form-group">
         <label for="data">Data</label>
-        <input type="date" id="data">
+        <input type="date" id="data" onchange="aoMudarDataLancamento()">
       </div>
 
       <div class="form-group full">
@@ -2221,6 +2342,7 @@
     pagamentos: [],
     lancamentos: [],
     cotacoes: [],
+    parcelasCredito: [],
     usuarios: [],
     planilhaUrl: "",
     pastaComprovantesUrl: "",
@@ -2321,6 +2443,218 @@
 
   function normalizarNomeEtapa(nomeEtapa) {
     return String(nomeEtapa || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  /* =========================================================================
+     [BLOCO 2B] PARCELAMENTO NO CRÉDITO, ALERTAS NO TOPO E BAIXA DE PARCELA
+     ========================================================================= */
+  function isPagamentoCreditoSelecionado() {
+    const selPag = document.getElementById("pagamento");
+    if (!selPag) return false;
+    const textoOpt = selPag.selectedIndex >= 0 ? (selPag.options[selPag.selectedIndex].text || "") : "";
+    return /cr[eé]dito/i.test(`${selPag.value || ""} ${textoOpt}`);
+  }
+
+  function aoMudarFormaPagamento() {
+    const box = document.getElementById("boxParcelamentoCredito");
+    const grid = document.getElementById("gridVencimentosCredito");
+    if (!box || !grid) return;
+
+    if (isPagamentoCreditoSelecionado()) {
+      box.style.display = "block";
+      gerarCamposVencimentoCredito(false);
+    } else {
+      box.style.display = "none";
+      grid.innerHTML = "";
+    }
+  }
+
+  function aoMudarDataLancamento() {
+    if (isPagamentoCreditoSelecionado()) {
+      gerarCamposVencimentoCredito(true);
+    }
+  }
+
+  function gerarCamposVencimentoCredito(forcarRecalculoDatas = false) {
+    const box = document.getElementById("boxParcelamentoCredito");
+    const selectQtd = document.getElementById("qtdParcelasCredito");
+    const grid = document.getElementById("gridVencimentosCredito");
+    if (!box || !selectQtd || !grid) return;
+
+    if (!isPagamentoCreditoSelecionado()) {
+      box.style.display = "none";
+      grid.innerHTML = "";
+      return;
+    }
+
+    box.style.display = "block";
+    const qtd = Math.max(1, parseInt(selectQtd.value || "1", 10));
+    const datasAnteriores = forcarRecalculoDatas
+      ? []
+      : Array.from(grid.querySelectorAll("input[type='date']")).map(i => i.value);
+
+    const dataBaseStr = String(document.getElementById("data")?.value || "").trim();
+    const partes = dataBaseStr.split("-");
+    const baseDate = partes.length === 3
+      ? new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 12, 0, 0)
+      : new Date();
+
+    grid.innerHTML = "";
+    for (let i = 0; i < qtd; i++) {
+      const dt = new Date(baseDate.getFullYear(), baseDate.getMonth() + i, baseDate.getDate(), 12, 0, 0);
+      const isoPadrao = dt.toISOString().split("T")[0];
+      const valorFinal = datasAnteriores[i] || isoPadrao;
+
+      const item = document.createElement("div");
+      item.className = "item-vencimento-credito";
+      item.innerHTML = `
+        <label for="vencCredito_${i + 1}">Venc. ${i + 1}ª de ${qtd}x</label>
+        <input type="date" id="vencCredito_${i + 1}" class="input-venc-credito" value="${escapeHtml(valorFinal)}" required>
+      `;
+      grid.appendChild(item);
+    }
+  }
+
+  function obterParcelasCreditoDoFormulario(valorTotal) {
+    if (!isPagamentoCreditoSelecionado()) return null;
+
+    const inputs = Array.from(document.querySelectorAll(".input-venc-credito"));
+    const qtd = Math.max(1, inputs.length || parseInt(document.getElementById("qtdParcelasCredito")?.value || "1", 10));
+    const totalNum = Number(valorTotal) || 0;
+    const parcelaBase = Number((totalNum / qtd).toFixed(2));
+    let acumulado = 0;
+    const hojeIso = new Date().toISOString().slice(0, 10);
+    const statusLanc = document.getElementById("status")?.value;
+
+    const parcelas = [];
+    for (let i = 0; i < qtd; i++) {
+      const ehUltima = i === qtd - 1;
+      const valorParc = ehUltima ? Number((totalNum - acumulado).toFixed(2)) : parcelaBase;
+      acumulado = Number((acumulado + valorParc).toFixed(2));
+      const vencimento = (inputs[i] && inputs[i].value) ? inputs[i].value : hojeIso;
+      const jaPaga = qtd === 1 && statusLanc === "Pago";
+
+      parcelas.push({
+        numero: i + 1,
+        valor: valorParc,
+        vencimento: vencimento,
+        pago: jaPaga,
+        pagoEm: jaPaga ? hojeIso : null
+      });
+    }
+    return parcelas;
+  }
+
+  function diasAteVencimento(dataIso) {
+    if (!dataIso) return 999;
+    const limpo = String(dataIso).slice(0, 10);
+    const partes = limpo.split("-");
+    if (partes.length !== 3) return 999;
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const venc = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 0, 0, 0);
+    return Math.round((venc - hoje) / 86400000);
+  }
+
+  function formatarDataIsoBR(dataIso) {
+    if (!dataIso) return "--/--/----";
+    const limpo = String(dataIso).slice(0, 10);
+    const p = limpo.split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : limpo;
+  }
+
+  function renderizarAlertasParcelasTopo() {
+    const painel = document.getElementById("painelAlertasParcelas");
+    if (!painel) return;
+
+    const parcelas = Array.isArray(estado.parcelasCredito) ? estado.parcelasCredito : [];
+    if (parcelas.length === 0) {
+      painel.style.display = "none";
+      painel.innerHTML = "";
+      return;
+    }
+
+    const porLancamento = new Map();
+    parcelas.forEach(p => {
+      const lancId = String(p.lancamentoId || "").trim();
+      if (!lancId) return;
+      if (!porLancamento.has(lancId)) {
+        porLancamento.set(lancId, []);
+      }
+      porLancamento.get(lancId).push(p);
+    });
+
+    const cards = [];
+
+    porLancamento.forEach((listaParc, lancId) => {
+      listaParc.sort((a, b) => Number(a.numeroParcela) - Number(b.numeroParcela));
+      const pendentes = listaParc.filter(p => String(p.status || "").toLowerCase() !== "pago");
+      if (pendentes.length === 0) return;
+
+      const proxima = pendentes[0];
+      const restantes = pendentes.length;
+      const total = Number(proxima.totalParcelas || listaParc.length || 1);
+      const dias = diasAteVencimento(proxima.vencimento);
+      const nomeItem = proxima.descricao || proxima.fornecedor || "Compra no crédito";
+
+      let classeAlerta = "";
+      let textoPrazo = `Próxima parcela (${proxima.numeroParcela}ª/${total}) vence em ${formatarDataIsoBR(proxima.vencimento)}`;
+
+      if (dias < 0) {
+        classeAlerta = "vencida";
+        textoPrazo = `🚨 ATENÇÃO: Parcela ${proxima.numeroParcela}ª/${total} VENCIDA há ${Math.abs(dias)} dia(s) (${formatarDataIsoBR(proxima.vencimento)})`;
+      } else if (dias <= 3) {
+        classeAlerta = "atencao-3dias";
+        textoPrazo = dias === 0
+          ? `⚠️ ATENÇÃO: Parcela ${proxima.numeroParcela}ª/${total} VENCE HOJE (${formatarDataIsoBR(proxima.vencimento)})`
+          : `⚠️ ATENÇÃO (faltam ${dias} dia(s)): Parcela ${proxima.numeroParcela}ª/${total} vence em ${formatarDataIsoBR(proxima.vencimento)}`;
+      }
+
+      cards.push({
+        dias,
+        html: `
+          <div class="alerta-parcela-card ${classeAlerta}">
+            <div>
+              <div>
+                <strong>${escapeHtml(nomeItem)}</strong> — tem <strong>${restantes}</strong> ${restantes === 1 ? "parcela" : "parcelas"} de ${total} para terminar de pagar.
+              </div>
+              <span class="alerta-parcela-sub">
+                ${escapeHtml(textoPrazo)} • Valor: <strong>${escapeHtml(formatarMoeda(proxima.valor))}</strong>
+              </span>
+            </div>
+            <button
+              type="button"
+              class="btn-parcela-paga"
+              onclick="marcarParcelaComoPaga('${escapeHtml(lancId)}', '${escapeHtml(proxima.parcelaId || "")}', ${Number(proxima.numeroParcela || 1)})"
+            >
+              ✅ Marcar como paga
+            </button>
+          </div>
+        `
+      });
+    });
+
+    if (cards.length === 0) {
+      painel.style.display = "none";
+      painel.innerHTML = "";
+      return;
+    }
+
+    cards.sort((a, b) => a.dias - b.dias);
+    painel.style.display = "flex";
+    painel.innerHTML =
+      `<div class="alertas-topo-titulo">💳 Alertas de Parcelas no Crédito (${cards.length})</div>` +
+      cards.map(c => c.html).join("");
+  }
+
+  function marcarParcelaComoPaga(lancamentoId, parcelaId, numeroParcela) {
+    mostrarLoader(true, "Marcando parcela como paga...");
+    chamarBackend("marcarParcelaPaga", { lancamentoId, parcelaId, numeroParcela })
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast("✅ Parcela marcada como paga!");
+      })
+      .catch(tratarErro);
   }
 
   /* =========================================================================
@@ -4032,6 +4366,11 @@
       return;
     }
 
+    const parcelasCredito = obterParcelasCreditoDoFormulario(valorNum);
+    const temParcelasPendentes = Array.isArray(parcelasCredito) && parcelasCredito.some(p => !p.pago);
+    const statusSelecionado = document.getElementById("status").value;
+    const statusFinal = temParcelasPendentes ? "Pendente" : statusSelecionado;
+
     const editando = Boolean(document.getElementById("editId").value);
     const payload = {
       id: document.getElementById("editId").value,
@@ -4041,10 +4380,11 @@
       metragemM2: document.getElementById("metragemM2").value,
       fornecedor: document.getElementById("fornecedor").value.trim(),
       pagamento: document.getElementById("pagamento").value,
-      status: document.getElementById("status").value,
+      status: statusFinal,
       valor: valorNum,
       observacoes: document.getElementById("observacoes").value.trim(),
       comprovanteUrl: document.getElementById("editComprovanteUrl").value,
+      parcelas: parcelasCredito,
       anexo: anexoSelecionado
         ? {
             nomeOriginal: anexoSelecionado.nomeOriginal,
@@ -4086,6 +4426,7 @@
     document.getElementById("observacoes").value = item.observacoes;
     document.getElementById("btnCancelar").style.display = "inline-block";
 
+    aoMudarFormaPagamento();
     atualizarCustoPorM2();
     renderizarBoxAnexo();
     irParaSecao("secLancamento", "navLancamento");
@@ -4102,10 +4443,12 @@
     document.getElementById("descricao").value = "";
     document.getElementById("metragemM2").value = "";
     document.getElementById("fornecedor").value = "";
+    document.getElementById("qtdParcelasCredito").value = "1";
     definirValorFormatado(0, "valor");
     document.getElementById("observacoes").value = "";
     definirStatus("Pago");
     document.getElementById("btnCancelar").style.display = "none";
+    aoMudarFormaPagamento();
     atualizarCustoPorM2();
     renderizarBoxAnexo();
   }
@@ -4123,11 +4466,13 @@
   function atualizarTela(dados) {
     estado = dados;
     estado.cotacoes = Array.isArray(dados.cotacoes) ? dados.cotacoes : [];
+    estado.parcelasCredito = Array.isArray(dados.parcelasCredito) ? dados.parcelasCredito : [];
     estado.usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
 
     document.getElementById("linkPlanilha").href = estado.planilhaUrl || "#";
     document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
 
+    renderizarAlertasParcelasTopo();
     renderizarResumoTerreno();
     atualizarSugestoesRapidas();
 
@@ -4161,6 +4506,7 @@
     selPag.innerHTML = opcoesPag;
     selFecharPag.innerHTML = opcoesPag;
     if (pagAtual) selPag.value = pagAtual;
+    aoMudarFormaPagamento();
 
     registrarEventoSelecaoManualEtapa();
     if (!sugerirEtapaPorDescricao(false)) {
@@ -4187,6 +4533,7 @@
     document.getElementById("cotData").valueAsDate = hoje;
     document.getElementById("fecharData").valueAsDate = hoje;
     definirStatus("Pago");
+    aoMudarFormaPagamento();
 
     alternarPainelOrcamentos(window.innerWidth < 768);
 
