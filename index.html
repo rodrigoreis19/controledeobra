@@ -11,6 +11,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>Controle de Gastos - Obra</title>
+
+  <!-- =====================================================================
+       [ESTILOS] TEMA, LAYOUT, COMPONENTES, MODAIS E IMPRESSÃO
+       ===================================================================== -->
   <style>
     :root {
       --bg: #f1f5f9;
@@ -441,11 +445,13 @@
       overflow: hidden;
       width: 100%;
     }
+
     .progress-fill {
       height: 100%;
       background: var(--accent);
       transition: width 0.3s;
     }
+
     .progress-fill.over { background: var(--danger); }
 
     .form-grid {
@@ -1173,6 +1179,7 @@
       align-items: center;
       white-space: nowrap;
     }
+
     .badge-pago { background: var(--success-bg); color: #166534; }
     .badge-pendente { background: var(--warning-bg); color: #92400e; }
 
@@ -1183,6 +1190,7 @@
       color: var(--muted);
       min-height: 34px;
     }
+
     .action-btn:hover { color: var(--primary); }
 
     .modal-backdrop {
@@ -1454,12 +1462,15 @@
     }
   </style>
 </head>
+
 <body>
 
+<!-- =====================================================================
+     [UI GERAL] LOADER, TOAST E TELA DE LOGIN
+     ===================================================================== -->
 <div id="loader">Carregando dados da obra...</div>
 <div id="toastNotificacao" class="toast-box" role="status" aria-live="polite"></div>
 
-<!-- Tela de Login -->
 <div id="telaLogin" class="login-backdrop">
   <div class="login-card">
     <h2>🔐 Controle de Obra</h2>
@@ -1481,6 +1492,9 @@
   </div>
 </div>
 
+<!-- =====================================================================
+     [CABEÇALHO E NAVEGAÇÃO PRINCIPAL]
+     ===================================================================== -->
 <header>
   <h1>🏗️ Controle de Obra</h1>
   <div class="header-actions">
@@ -1499,7 +1513,9 @@
     <button type="button" class="btn-success-sm" onclick="aplicarAtualizacaoApp()">Atualizar agora</button>
   </div>
 
-  <!-- Resumo do Terreno e Metragens -->
+  <!-- =====================================================================
+       [SEÇÃO 1] TERRENO, METRAGENS E RESUMO (KPIs)
+       ===================================================================== -->
   <div id="secTerrenoBanner" class="terreno-banner">
     <div class="terreno-resumo" id="resumoTerrenoTexto">
       <span class="terreno-pill">📐 Terreno: não informado</span>
@@ -1507,7 +1523,6 @@
     <button type="button" class="btn-outline-sm" onclick="alternarCardTerreno()">📐 Editar Terreno / Metragem</button>
   </div>
 
-  <!-- Painel de Dados do Terreno e Metragens -->
   <div id="painelTerreno" class="panel" style="display:none;">
     <h2>📐 Tamanho do Terreno e Metragens</h2>
     <div class="form-grid">
@@ -1538,7 +1553,6 @@
     </div>
   </div>
 
-  <!-- KPIs -->
   <div id="secResumo" class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-title">Progresso da Obra</div>
@@ -1573,7 +1587,9 @@
     </div>
   </div>
 
-  <!-- Formulário de Lançamento Rápido -->
+  <!-- =====================================================================
+       [SEÇÃO 2] FORMULÁRIO DE LANÇAMENTO RÁPIDO
+       ===================================================================== -->
   <div id="secLancamento" class="panel">
     <h2 id="formTitulo">Novo Gasto Rápido</h2>
     <input type="hidden" id="editId">
@@ -1667,7 +1683,9 @@
     </div>
   </div>
 
-  <!-- Card / Painel de Orçamentos (Cotações de Locais) -->
+  <!-- =====================================================================
+       [SEÇÃO 3] ORÇAMENTOS / COTAÇÕES DE LOCAIS
+       ===================================================================== -->
   <div id="secOrcamentos" class="panel">
     <h2 class="panel-collapsible-header" onclick="alternarPainelOrcamentos()" role="button" tabindex="0" aria-expanded="true">
       <span id="cotFormTitulo">📋 Orçamentos / Cotações de Locais</span>
@@ -1746,7 +1764,9 @@
     </div>
   </div>
 
-  <!-- Progresso por Etapa -->
+  <!-- =====================================================================
+       [SEÇÃO 4] PROGRESSO POR ETAPA E ORÇADO X REALIZADO
+       ===================================================================== -->
   <div id="secEtapas" class="panel">
     <h2>🏗️ Andamento da Obra e Orçado x Realizado</h2>
 
@@ -1768,7 +1788,9 @@
     <div id="listaEtapas"></div>
   </div>
 
-  <!-- Relatório & Prestação de Contas -->
+  <!-- =====================================================================
+       [SEÇÃO 5] RELATÓRIO E PRESTAÇÃO DE CONTAS
+       ===================================================================== -->
   <div id="secRelatorio" class="panel minimizado">
     <h2 class="panel-collapsible-header" onclick="alternarPainelRelatorio()" role="button" tabindex="0" aria-expanded="false">
       <span>📄 Relatório e Prestação de Contas</span>
@@ -1813,7 +1835,9 @@
     </div>
   </div>
 
-  <!-- Histórico de Gastos -->
+  <!-- =====================================================================
+       [SEÇÃO 6] HISTÓRICO DE LANÇAMENTOS
+       ===================================================================== -->
   <div id="secHistorico" class="panel">
     <h2>Histórico de Lançamentos</h2>
     <div class="filters">
@@ -1864,7 +1888,9 @@
 
 </div>
 
-<!-- Modal do Cofrinho -->
+<!-- =====================================================================
+     [MODAIS DO SISTEMA] COFRINHO, USUÁRIOS, ETAPAS, COTAÇÕES E EXCLUSÃO
+     ===================================================================== -->
 <div id="modalCofrinho" class="modal-backdrop">
   <div class="modal-card">
     <h3>🐷 Saldo do Cofrinho</h3>
@@ -1891,7 +1917,6 @@
   </div>
 </div>
 
-<!-- Modal de Usuários e Senha -->
 <div id="modalUsuarios" class="modal-backdrop">
   <div class="modal-card">
     <h3>👤 Gerenciar Usuários e Senha</h3>
@@ -1945,7 +1970,6 @@
   </div>
 </div>
 
-<!-- Modal para Editar Orçamento da Etapa -->
 <div id="modalEditarOrcamentoEtapa" class="modal-backdrop">
   <div class="modal-card">
     <h3>✏️ Definir Orçamento da Etapa</h3>
@@ -1968,7 +1992,6 @@
   </div>
 </div>
 
-<!-- Modal para Fechar Orçamento e Escolher Etapa -->
 <div id="modalFecharCotacao" class="modal-backdrop">
   <div class="modal-card">
     <h3>✅ Fechar Orçamento e Lançar nos Gastos</h3>
@@ -2020,7 +2043,6 @@
   </div>
 </div>
 
-<!-- Modal Seguro de Confirmação de Exclusão -->
 <div id="modalConfirmarExclusao" class="modal-backdrop">
   <div class="modal-card">
     <h3 id="tituloModalExclusao">🗑️ Confirmar Exclusão</h3>
@@ -2033,6 +2055,9 @@
   </div>
 </div>
 
+<!-- =====================================================================
+     [BARRA DE NAVEGAÇÃO MOBILE]
+     ===================================================================== -->
 <nav class="bottom-nav" aria-label="Navegação rápida">
   <button type="button" id="navLancamento" class="nav-btn active" onclick="irParaSecao('secLancamento', 'navLancamento')">
     <span class="ico">➕</span>
@@ -2053,6 +2078,9 @@
 </nav>
 
 <script>
+  /* =========================================================================
+     [BLOCO 1] CONFIGURAÇÕES E REGRAS DE NEGÓCIO
+     ========================================================================= */
   const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzrIFNadkIIYyfCAN0zDTu1tk6XuTy8UzFhcv8FiocgoFPZ4NxefNYJNpif09afkVdC/exec";
 
   const MAX_BYTES_ANEXO = 8 * 1024 * 1024;
@@ -2185,6 +2213,9 @@
     }
   ];
 
+  /* =========================================================================
+     [BLOCO 2] ESTADO DA APLICAÇÃO E HELPERS DE FORMATAÇÃO
+     ========================================================================= */
   let estado = {
     etapas: [],
     pagamentos: [],
@@ -2228,6 +2259,73 @@
     }, 3200);
   }
 
+  function mostrarLoader(ativo, texto) {
+    const el = document.getElementById("loader");
+    el.textContent = texto || "Carregando dados da obra...";
+    el.style.display = ativo ? "flex" : "none";
+  }
+
+  function tratarErro(err) {
+    mostrarLoader(false);
+    mostrarToast("❌ " + (err && err.message ? err.message : err), "erro");
+  }
+
+  function escapeHtml(texto) {
+    return String(texto || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function obterValorNumericoCampo(inputId = "valor") {
+    const raw = String(document.getElementById(inputId).value || "");
+    const digitos = raw.replace(/\D/g, "");
+    if (!digitos) return 0;
+    return Number(digitos) / 100;
+  }
+
+  function definirValorFormatado(valorNum, inputId = "valor") {
+    const num = Number(valorNum || 0);
+    const campo = document.getElementById(inputId);
+    if (num <= 0) {
+      campo.value = "";
+      return;
+    }
+    campo.value = formatarNumeroBR(num);
+  }
+
+  function aoDigitarValor(evento, inputId = "valor") {
+    const campo = evento && evento.target ? evento.target : document.getElementById(inputId);
+    const digitos = String(campo.value || "").replace(/\D/g, "");
+    if (!digitos) {
+      campo.value = "";
+      if (inputId === "valor") atualizarCustoPorM2();
+      return;
+    }
+    const valorNum = Number(digitos) / 100;
+    campo.value = formatarNumeroBR(valorNum);
+    if (inputId === "valor") atualizarCustoPorM2();
+  }
+
+  function parsearMoedaBR(texto) {
+    const limpo = String(texto || "")
+      .replace(/R\$/gi, "")
+      .replace(/\s+/g, "")
+      .replace(/\./g, "")
+      .replace(",", ".");
+    const num = parseFloat(limpo);
+    return isNaN(num) ? 0 : num;
+  }
+
+  function normalizarNomeEtapa(nomeEtapa) {
+    return String(nomeEtapa || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  /* =========================================================================
+     [BLOCO 3] COMUNICAÇÃO BACKEND, PWA, SESSÃO, USUÁRIOS E COFRINHO
+     ========================================================================= */
   function isAppsScriptSandbox() {
     return typeof google !== "undefined" && google.script && typeof google.script.run !== "undefined";
   }
@@ -2549,449 +2647,9 @@
       .catch(tratarErro);
   }
 
-  function obterValorNumericoCampo(inputId = "valor") {
-    const raw = String(document.getElementById(inputId).value || "");
-    const digitos = raw.replace(/\D/g, "");
-    if (!digitos) return 0;
-    return Number(digitos) / 100;
-  }
-
-  function definirValorFormatado(valorNum, inputId = "valor") {
-    const num = Number(valorNum || 0);
-    const campo = document.getElementById(inputId);
-    if (num <= 0) {
-      campo.value = "";
-      return;
-    }
-    campo.value = formatarNumeroBR(num);
-  }
-
-  function aoDigitarValor(evento, inputId = "valor") {
-    const campo = evento && evento.target ? evento.target : document.getElementById(inputId);
-    const digitos = String(campo.value || "").replace(/\D/g, "");
-    if (!digitos) {
-      campo.value = "";
-      if (inputId === "valor") atualizarCustoPorM2();
-      return;
-    }
-    const valorNum = Number(digitos) / 100;
-    campo.value = formatarNumeroBR(valorNum);
-    if (inputId === "valor") atualizarCustoPorM2();
-  }
-
-  function alternarPainelOrcamentos(forcarExpandir) {
-    const painel = document.getElementById("secOrcamentos");
-    const icone = document.getElementById("toggleOrcamentosIcon");
-    const header = painel.querySelector(".panel-collapsible-header");
-    const estaMinimizado = painel.classList.contains("minimizado");
-    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
-
-    if (expandir) {
-      painel.classList.remove("minimizado");
-      if (icone) icone.textContent = "▲ Minimizar";
-      if (header) header.setAttribute("aria-expanded", "true");
-    } else {
-      painel.classList.add("minimizado");
-      if (icone) icone.textContent = "▼ Expandir";
-      if (header) header.setAttribute("aria-expanded", "false");
-    }
-  }
-
-  function adicionarLinhaItemCotacao(dadosItem = {}) {
-    const lista = document.getElementById("listaItensCotacao");
-    if (!lista) return;
-
-    contadorItensCotacao += 1;
-    const rowId = `itemCotRow_${contadorItensCotacao}`;
-    const qtdInicial = dadosItem.qtd !== undefined && dadosItem.qtd !== "" ? dadosItem.qtd : "1";
-    const descInicial = dadosItem.descricao || "";
-    const valorInicial = Number(dadosItem.valor || 0);
-
-    const row = document.createElement("div");
-    row.className = "item-cotacao-row";
-    row.id = rowId;
-    row.innerHTML = `
-      <input
-        type="number"
-        class="item-cot-qtd"
-        inputmode="decimal"
-        step="any"
-        min="0"
-        value="${escapeHtml(String(qtdInicial))}"
-        placeholder="Qtd"
-        title="Quantidade"
-        oninput="recalcularTotalItensCotacao()"
-      >
-      <input
-        type="text"
-        class="item-cot-desc"
-        list="listaSugestoesDescricao"
-        value="${escapeHtml(descInicial)}"
-        placeholder="Ex: Vigotas 4,50 m, Cimento 50kg..."
-        title="Descrição ou medida do item"
-        oninput="recalcularTotalItensCotacao()"
-      >
-      <div class="money-input-wrap item-cot-valor-wrap">
-        <span class="money-prefix">R$</span>
-        <input
-          type="text"
-          class="item-cot-valor"
-          inputmode="numeric"
-          value="${valorInicial > 0 ? escapeHtml(formatarNumeroBR(valorInicial)) : ""}"
-          placeholder="0,00"
-          title="Valor deste item"
-          oninput="aoDigitarValorItemCotacao(event)"
-        >
-      </div>
-      <div class="item-cot-acoes-mobile">
-        <button
-          type="button"
-          class="btn-rem-item-cot"
-          title="Remover item"
-          onclick="removerLinhaItemCotacao('${rowId}')"
-        >🗑️</button>
-      </div>
-    `;
-
-    lista.appendChild(row);
-    recalcularTotalItensCotacao();
-  }
-
-  function removerLinhaItemCotacao(rowId) {
-    const row = document.getElementById(rowId);
-    if (row) row.remove();
-
-    const lista = document.getElementById("listaItensCotacao");
-    if (lista && lista.children.length === 0) {
-      adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
-    } else {
-      recalcularTotalItensCotacao();
-    }
-  }
-
-  function resetarItensCotacao() {
-    const lista = document.getElementById("listaItensCotacao");
-    if (lista) lista.innerHTML = "";
-    contadorItensCotacao = 0;
-    adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
-    const helper = document.getElementById("cotTotalItensHelper");
-    if (helper) helper.textContent = "Soma automaticamente os itens adicionados abaixo";
-  }
-
-  function aoDigitarValorItemCotacao(evento) {
-    const campo = evento && evento.target ? evento.target : null;
-    if (!campo) return;
-    const digitos = String(campo.value || "").replace(/\D/g, "");
-    campo.value = digitos ? formatarNumeroBR(Number(digitos) / 100) : "";
-    recalcularTotalItensCotacao();
-  }
-
-  function coletarItensCotacao() {
-    const rows = Array.from(document.querySelectorAll("#listaItensCotacao .item-cotacao-row"));
-    const itens = [];
-    let somaValores = 0;
-
-    rows.forEach(row => {
-      const qtdRaw = String(row.querySelector(".item-cot-qtd")?.value || "").trim();
-      const desc = String(row.querySelector(".item-cot-desc")?.value || "").trim();
-      const digitosValor = String(row.querySelector(".item-cot-valor")?.value || "").replace(/\D/g, "");
-      const valor = digitosValor ? Number(digitosValor) / 100 : 0;
-
-      if (desc || valor > 0) {
-        itens.push({
-          qtd: qtdRaw || "1",
-          descricao: desc,
-          valor: valor
-        });
-        somaValores += valor;
-      }
-    });
-
-    return { itens, somaValores };
-  }
-
-  function recalcularTotalItensCotacao() {
-    const { itens, somaValores } = coletarItensCotacao();
-    const campoValorTotal = document.getElementById("cotValor");
-    const campoDescricao = document.getElementById("cotDescricao");
-    const helper = document.getElementById("cotTotalItensHelper");
-
-    if (itens.length > 0) {
-      if (somaValores > 0) {
-        campoValorTotal.value = formatarNumeroBR(somaValores);
-      } else {
-        campoValorTotal.value = "";
-      }
-
-      const resumoItens = itens.map(it => {
-        const qtdFormatada = String(it.qtd).replace(".", ",");
-        const parteQtd = qtdFormatada && qtdFormatada !== "1" ? `${qtdFormatada}x ` : "";
-        const parteValor = it.valor > 0 ? ` (${formatarMoeda(it.valor)})` : "";
-        return `${parteQtd}${it.descricao || "Item"}${parteValor}`;
-      }).join(" • ");
-
-      if (campoDescricao) {
-        campoDescricao.value = resumoItens;
-      }
-
-      if (helper) {
-        helper.textContent = `${itens.length} ${itens.length === 1 ? "item" : "itens"} • Soma: ${formatarMoeda(somaValores)}`;
-      }
-    } else if (helper) {
-      helper.textContent = "Soma automaticamente os itens adicionados abaixo";
-    }
-  }
-
-  function parsearMoedaBR(texto) {
-    const limpo = String(texto || "")
-      .replace(/R\$/gi, "")
-      .replace(/\s+/g, "")
-      .replace(/\./g, "")
-      .replace(",", ".");
-    const num = parseFloat(limpo);
-    return isNaN(num) ? 0 : num;
-  }
-
-  function extrairItensDaObservacao(obsTexto, descricaoFallback, valorFallback) {
-    const obs = String(obsTexto || "");
-    const matchItens = obs.match(/Itens:\s*(.+)$/);
-
-    if (matchItens && matchItens[1]) {
-      const partes = matchItens[1].split(" | ").map(s => s.trim()).filter(Boolean);
-      const itensExtraidos = partes.map(parte => {
-        const matchValor = parte.match(/:\s*(R\$\s*[\d.,]+)$/);
-        const valorItem = matchValor ? parsearMoedaBR(matchValor[1]) : 0;
-        let semValor = matchValor ? parte.slice(0, matchValor.index).trim() : parte;
-
-        let qtd = "1";
-        let descricao = semValor;
-        const matchQtd = semValor.match(/^([\d,]+(?:\.\d+)?)\s*x\s+(.+)$/i);
-        if (matchQtd) {
-          qtd = matchQtd[1].replace(",", ".");
-          descricao = matchQtd[2].trim();
-        }
-        return { qtd, descricao, valor: valorItem };
-      }).filter(it => it.descricao || it.valor > 0);
-
-      const obsSemItens = obs.slice(0, matchItens.index).replace(/\s*•\s*$/, "").trim();
-      if (itensExtraidos.length > 0) {
-        return { itens: itensExtraidos, obsLimpa: obsSemItens };
-      }
-    }
-
-    return {
-      itens: [{
-        qtd: "1",
-        descricao: descricaoFallback || "",
-        valor: Number(valorFallback || 0)
-      }],
-      obsLimpa: obs
-    };
-  }
-
-  function alternarPainelRelatorio(forcarExpandir) {
-    const painel = document.getElementById("secRelatorio");
-    const icone = document.getElementById("toggleRelatorioIcon");
-    const header = painel.querySelector(".panel-collapsible-header");
-    const estaMinimizado = painel.classList.contains("minimizado");
-    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
-
-    if (expandir) {
-      painel.classList.remove("minimizado");
-      if (icone) icone.textContent = "▲ Minimizar";
-      if (header) header.setAttribute("aria-expanded", "true");
-      gerarTextoRelatorioObra();
-    } else {
-      painel.classList.add("minimizado");
-      if (icone) icone.textContent = "▼ Expandir";
-      if (header) header.setAttribute("aria-expanded", "false");
-    }
-  }
-
-  function limparPeriodoRelatorio() {
-    document.getElementById("relatorioDataInicio").value = "";
-    document.getElementById("relatorioDataFim").value = "";
-    gerarTextoRelatorioObra();
-  }
-
-  function gerarTextoRelatorioObra() {
-    const textarea = document.getElementById("textoRelatorioObra");
-    if (!textarea) return;
-
-    const etapaSelecionada = document.getElementById("relatorioEtapa").value;
-    const modo = document.getElementById("relatorioIncluirItens").value;
-    const dataInicio = String(document.getElementById("relatorioDataInicio").value || "").trim();
-    const dataFim = String(document.getElementById("relatorioDataFim").value || "").trim();
-
-    if (dataInicio && dataFim && dataInicio > dataFim) {
-      mostrarToast("⚠️ A data inicial não pode ser maior que a data final.", "alerta");
-    }
-
-    const hojeBR = new Date().toLocaleDateString("pt-BR");
-    const prog = calcularPercentualObra();
-    const cofrinho = calcularSaldoCofrinho();
-
-    const etapasAlvo = etapaSelecionada
-      ? (estado.etapas || []).filter(e => e.nome === etapaSelecionada)
-      : (estado.etapas || []);
-
-    const lancAlvo = (estado.lancamentos || []).filter(l => {
-      if (etapaSelecionada && l.etapa !== etapaSelecionada) return false;
-      const dt = String(l.data || "").trim();
-      if (!dt) return !dataInicio && !dataFim;
-      if (dataInicio && dt < dataInicio) return false;
-      if (dataFim && dt > dataFim) return false;
-      return true;
-    });
-
-    let totalPago = 0;
-    let totalPendente = 0;
-    const gastoPorEtapa = {};
-
-    lancAlvo.forEach(l => {
-      const v = Number(l.valor || 0);
-      if (l.status === "Pago") totalPago += v;
-      else totalPendente += v;
-      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + v;
-    });
-
-    const totalGeral = totalPago + totalPendente;
-    const totalOrcado = etapasAlvo.reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
-    const saldoOrcamento = totalOrcado - totalGeral;
-
-    const inicioBR = dataInicio ? dataInicio.split("-").reverse().join("/") : "início";
-    const fimBR = dataFim ? dataFim.split("-").reverse().join("/") : "hoje";
-    const textoPeriodo = (dataInicio || dataFim) ? `${inicioBR} até ${fimBR}` : "Todo o período";
-
-    const linhas = [];
-    linhas.push("🏗️ RESUMO FINANCEIRO DA OBRA");
-    linhas.push(`Gerado em: ${hojeBR}`);
-    linhas.push(`Período: ${textoPeriodo}`);
-    if (etapaSelecionada) {
-      linhas.push(`Escopo: Etapa "${etapaSelecionada}"`);
-    } else {
-      linhas.push(`Andamento geral: ${prog.pct}% (${prog.concluidas}/${prog.total} etapas concluídas)`);
-      const d = estado.dadosObra || {};
-      if (d.tamanhoTerrenoM2) linhas.push(`Terreno: ${formatarM2(d.tamanhoTerrenoM2)}${d.observacoesTerreno ? " (" + d.observacoesTerreno + ")" : ""}`);
-      if (d.areaConstruidaM2) linhas.push(`Área construída/prevista: ${formatarM2(d.areaConstruidaM2)}`);
-    }
-    linhas.push("");
-    linhas.push(`✅ Total Pago: ${formatarMoeda(totalPago)}`);
-    linhas.push(`⏳ Pendente a Pagar: ${formatarMoeda(totalPendente)}`);
-    linhas.push(`💰 Custo Total: ${formatarMoeda(totalGeral)}`);
-    if (totalOrcado > 0) {
-      linhas.push(`🎯 Total Orçado: ${formatarMoeda(totalOrcado)}`);
-      linhas.push(saldoOrcamento >= 0
-        ? `🟢 Margem / Sobra: ${formatarMoeda(saldoOrcamento)}`
-        : `🔴 Acima do orçado: +${formatarMoeda(Math.abs(saldoOrcamento))}`);
-    }
-    if (!etapaSelecionada && cofrinho.baseValor > 0) {
-      linhas.push(`🐷 Cofrinho atual: ${formatarMoeda(cofrinho.saldoAtual)}`);
-    }
-
-    linhas.push("");
-    linhas.push("📌 POR ETAPA:");
-    etapasAlvo.forEach(e => {
-      const g = gastoPorEtapa[e.nome] || 0;
-      const orc = Number(e.orcamento || 0);
-      const statusMarcador = e.concluida ? " [CONCLUÍDA]" : "";
-      if (orc > 0) {
-        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)} / ${formatarMoeda(orc)}`);
-      } else {
-        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)}`);
-      }
-    });
-
-    if (modo === "detalhado") {
-      linhas.push("");
-      linhas.push(`🧾 LANÇAMENTOS (${lancAlvo.length}):`);
-      if (lancAlvo.length === 0) {
-        linhas.push("• Nenhum lançamento no período selecionado.");
-      } else {
-        lancAlvo.forEach(l => {
-          const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
-          linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
-        });
-      }
-    }
-
-    textarea.value = linhas.join("\n");
-  }
-
-  function copiarRelatorioObra() {
-    gerarTextoRelatorioObra();
-    const texto = document.getElementById("textoRelatorioObra").value;
-    if (!texto) return;
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto)
-        .then(() => mostrarToast("📋 Resumo copiado!"))
-        .catch(() => copiarFallbackTextarea());
-    } else {
-      copiarFallbackTextarea();
-    }
-  }
-
-  function copiarFallbackTextarea() {
-    const el = document.getElementById("textoRelatorioObra");
-    el.focus();
-    el.select();
-    try {
-      document.execCommand("copy");
-      mostrarToast("📋 Resumo copiado!");
-    } catch (_) {
-      mostrarToast("⚠️ Selecione o texto e copie manualmente.", "alerta");
-    }
-  }
-
-  window.onload = () => {
-    registrarServiceWorker();
-    registrarEventoSelecaoManualEtapa();
-    resetarItensCotacao();
-
-    const hoje = new Date();
-    document.getElementById("data").valueAsDate = hoje;
-    document.getElementById("cotData").valueAsDate = hoje;
-    document.getElementById("fecharData").valueAsDate = hoje;
-    definirStatus("Pago");
-
-    alternarPainelOrcamentos(window.innerWidth < 768);
-
-    const usuarioSalvo = sessionStorage.getItem(CHAVE_SESSAO_USUARIO);
-    if (usuarioSalvo) {
-      document.getElementById("loginUsuario").value = usuarioSalvo;
-      ocultarTelaLogin();
-      mostrarLoader(true, "Carregando dados da obra...");
-      chamarBackend("carregarDadosSistema")
-        .then(atualizarTela)
-        .catch(tratarErro);
-    } else {
-      document.getElementById("loginUsuario").value = "rodrigo";
-      mostrarLoader(false);
-      exibirTelaLogin(false);
-    }
-  };
-
-  function mostrarLoader(ativo, texto) {
-    const el = document.getElementById("loader");
-    el.textContent = texto || "Carregando dados da obra...";
-    el.style.display = ativo ? "flex" : "none";
-  }
-
-  function tratarErro(err) {
-    mostrarLoader(false);
-    mostrarToast("❌ " + (err && err.message ? err.message : err), "erro");
-  }
-
-  function escapeHtml(texto) {
-    return String(texto || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
+  /* =========================================================================
+     [BLOCO 4] TERRENO, SUGESTÕES INTELIGENTES E FORMULÁRIO DE LANÇAMENTO
+     ========================================================================= */
   function alternarCardTerreno(forcarEstado) {
     const painel = document.getElementById("painelTerreno");
     const proximo = typeof forcarEstado === "boolean" ? forcarEstado : painel.style.display === "none";
@@ -3061,6 +2719,20 @@
     }
 
     document.getElementById("resumoTerrenoTexto").innerHTML = pills.join("");
+  }
+
+  function obterMetragemBase() {
+    const d = estado.dadosObra || {};
+    const areaConstruida = parseFloat(d.areaConstruidaM2) || 0;
+    const tamanhoTerreno = parseFloat(d.tamanhoTerrenoM2) || 0;
+
+    if (areaConstruida > 0) {
+      return { m2: areaConstruida, rotulo: `Área obra: ${formatarM2(areaConstruida)}` };
+    }
+    if (tamanhoTerreno > 0) {
+      return { m2: tamanhoTerreno, rotulo: `Terreno: ${formatarM2(tamanhoTerreno)}` };
+    }
+    return { m2: 0, rotulo: "Informe área ou terreno" };
   }
 
   function atualizarCustoPorM2() {
@@ -3301,337 +2973,207 @@
     }
   }
 
-  function irParaSecao(secaoId, navId) {
-    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
-    if (navId) document.getElementById(navId).classList.add("active");
+  /* =========================================================================
+     [BLOCO 5] COTAÇÕES (ITENS + COMPARATIVO), ETAPAS E RELATÓRIO
+     ========================================================================= */
+  function alternarPainelOrcamentos(forcarExpandir) {
+    const painel = document.getElementById("secOrcamentos");
+    const icone = document.getElementById("toggleOrcamentosIcon");
+    const header = painel.querySelector(".panel-collapsible-header");
+    const estaMinimizado = painel.classList.contains("minimizado");
+    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
 
-    if (secaoId === "secOrcamentos") {
-      alternarPainelOrcamentos(true);
-    }
-
-    const alvo = document.getElementById(secaoId);
-    if (alvo) {
-      const y = alvo.getBoundingClientRect().top + window.scrollY - 64;
-      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-    }
-  }
-
-  function processarArquivo(evento) {
-    const arquivo = evento.target.files && evento.target.files[0];
-    if (!arquivo) return;
-
-    if (arquivo.size > MAX_BYTES_ANEXO) {
-      mostrarToast("⚠️ O arquivo excede 8 MB. Escolha uma foto menor.", "alerta");
-      evento.target.value = "";
-      return;
-    }
-
-    const leitor = new FileReader();
-    leitor.onload = function(e) {
-      const dataUrl = String(e.target.result || "");
-      const partes = dataUrl.split(",");
-      if (partes.length !== 2) return;
-
-      anexoSelecionado = {
-        nomeOriginal: arquivo.name,
-        mimeType: arquivo.type || "application/octet-stream",
-        base64: partes[1],
-        dataUrl: dataUrl
-      };
-
-      renderizarBoxAnexo();
-    };
-    leitor.readAsDataURL(arquivo);
-  }
-
-  function renderizarBoxAnexo() {
-    const box = document.getElementById("boxAnexo");
-    const img = document.getElementById("imgPreviewAnexo");
-    const txt = document.getElementById("txtNomeAnexo");
-    const urlExistente = document.getElementById("editComprovanteUrl").value;
-
-    if (anexoSelecionado) {
-      box.style.display = "flex";
-      txt.textContent = anexoSelecionado.nomeOriginal;
-      if (anexoSelecionado.mimeType.startsWith("image/") && anexoSelecionado.dataUrl) {
-        img.src = anexoSelecionado.dataUrl;
-        img.style.display = "block";
-      } else {
-        img.style.display = "none";
-      }
-    } else if (urlExistente) {
-      box.style.display = "flex";
-      img.style.display = "none";
-      txt.textContent = "Comprovante já salvo no Drive";
+    if (expandir) {
+      painel.classList.remove("minimizado");
+      if (icone) icone.textContent = "▲ Minimizar";
+      if (header) header.setAttribute("aria-expanded", "true");
     } else {
-      box.style.display = "none";
-      img.style.display = "none";
-      txt.textContent = "";
+      painel.classList.add("minimizado");
+      if (icone) icone.textContent = "▼ Expandir";
+      if (header) header.setAttribute("aria-expanded", "false");
     }
   }
 
-  function limparAnexo() {
-    anexoSelecionado = null;
-    document.getElementById("arquivoComprovante").value = "";
-    document.getElementById("editComprovanteUrl").value = "";
-    renderizarBoxAnexo();
-  }
+  function adicionarLinhaItemCotacao(dadosItem = {}) {
+    const lista = document.getElementById("listaItensCotacao");
+    if (!lista) return;
 
-  function atualizarTela(dados) {
-    estado = dados;
-    estado.cotacoes = Array.isArray(dados.cotacoes) ? dados.cotacoes : [];
-    estado.usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+    contadorItensCotacao += 1;
+    const rowId = `itemCotRow_${contadorItensCotacao}`;
+    const qtdInicial = dadosItem.qtd !== undefined && dadosItem.qtd !== "" ? dadosItem.qtd : "1";
+    const descInicial = dadosItem.descricao || "";
+    const valorInicial = Number(dadosItem.valor || 0);
 
-    document.getElementById("linkPlanilha").href = estado.planilhaUrl || "#";
-    document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
-
-    renderizarResumoTerreno();
-    atualizarSugestoesRapidas();
-
-    const selEtapa = document.getElementById("etapa");
-    const selFiltroEtapa = document.getElementById("filtroEtapa");
-    const selCotEtapa = document.getElementById("cotEtapaSugerida");
-    const selFecharEtapa = document.getElementById("fecharEtapa");
-    const selRelEtapa = document.getElementById("relatorioEtapa");
-
-    const etapaAtual = selEtapa.value;
-    const filtroAtual = selFiltroEtapa.value;
-    const cotEtapaAtual = selCotEtapa.value;
-    const relEtapaAtual = selRelEtapa.value;
-
-    const opcoesEtapas = estado.etapas.map(e => `<option value="${escapeHtml(e.nome)}">${escapeHtml(e.nome)}</option>`).join("");
-    selEtapa.innerHTML = opcoesEtapas;
-    selFiltroEtapa.innerHTML = `<option value="">Todas as Etapas</option>` + opcoesEtapas;
-    selCotEtapa.innerHTML = `<option value="">Definir ao fechar...</option>` + opcoesEtapas;
-    selFecharEtapa.innerHTML = opcoesEtapas;
-    selRelEtapa.innerHTML = `<option value="">Obra Completa (Todas as Etapas)</option>` + opcoesEtapas;
-
-    if (etapaAtual) selEtapa.value = etapaAtual;
-    if (filtroAtual) selFiltroEtapa.value = filtroAtual;
-    if (cotEtapaAtual) selCotEtapa.value = cotEtapaAtual;
-    if (relEtapaAtual) selRelEtapa.value = relEtapaAtual;
-
-    const selPag = document.getElementById("pagamento");
-    const selFecharPag = document.getElementById("fecharPagamento");
-    const pagAtual = selPag.value;
-    const opcoesPag = estado.pagamentos.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
-    selPag.innerHTML = opcoesPag;
-    selFecharPag.innerHTML = opcoesPag;
-    if (pagAtual) selPag.value = pagAtual;
-
-    registrarEventoSelecaoManualEtapa();
-    if (!sugerirEtapaPorDescricao(false)) {
-      sugerirEtapaPorFornecedor(false);
-    }
-
-    calcularKPIsEEtapas();
-    renderizarCotacoes();
-    renderizarTabela();
-    renderizarListaUsuarios();
-    if (!document.getElementById("secRelatorio").classList.contains("minimizado")) {
-      gerarTextoRelatorioObra();
-    }
-    mostrarLoader(false);
-  }
-
-  function obterMetragemBase() {
-    const d = estado.dadosObra || {};
-    const areaConstruida = parseFloat(d.areaConstruidaM2) || 0;
-    const tamanhoTerreno = parseFloat(d.tamanhoTerrenoM2) || 0;
-
-    if (areaConstruida > 0) {
-      return { m2: areaConstruida, rotulo: `Área obra: ${formatarM2(areaConstruida)}` };
-    }
-    if (tamanhoTerreno > 0) {
-      return { m2: tamanhoTerreno, rotulo: `Terreno: ${formatarM2(tamanhoTerreno)}` };
-    }
-    return { m2: 0, rotulo: "Informe área ou terreno" };
-  }
-
-  function normalizarNomeEtapa(nomeEtapa) {
-    return String(nomeEtapa || "").trim().toLowerCase().replace(/\s+/g, " ");
-  }
-
-  function etapaContaNoPercentual(nomeEtapa) {
-    const normalizado = normalizarNomeEtapa(nomeEtapa);
-    if (!normalizado) return false;
-    return !ETAPAS_EXCLUIDAS_PERCENTUAL.some(termo => normalizado === termo || normalizado.includes(termo));
-  }
-
-  function etapaTemBotaoConcluir(nomeEtapa) {
-    const normalizado = normalizarNomeEtapa(nomeEtapa);
-    if (!normalizado) return false;
-    return !ETAPAS_SEM_BOTAO_CONCLUIR.includes(normalizado);
-  }
-
-  function calcularPercentualObra() {
-    const etapas = (estado.etapas || []).filter(e => etapaContaNoPercentual(e.nome));
-    if (etapas.length === 0) return { pct: 0, concluidas: 0, total: 0 };
-
-    const concluidas = etapas.filter(e => Boolean(e.concluida)).length;
-    const pct = Math.round((concluidas / etapas.length) * 100);
-    return { pct, concluidas, total: etapas.length };
-  }
-
-  function marcarEtapaConcluida(nomeEtapa, novoEstado) {
-    mostrarLoader(true, novoEstado ? "Marcando etapa como concluída..." : "Reabrindo etapa...");
-    chamarBackend("alternarEtapaConcluida", { nomeEtapa, novoEstado })
-      .then(dados => {
-        atualizarTela(dados);
-        mostrarToast(novoEstado ? `✅ "${nomeEtapa}" concluída!` : `🔄 "${nomeEtapa}" reaberta`);
-      })
-      .catch(tratarErro);
-  }
-
-  function abrirModalOrcamentoEtapa(nomeEtapaCodificado) {
-    const nomeEtapa = decodeURIComponent(nomeEtapaCodificado);
-    const etapaObj = (estado.etapas || []).find(item => item.nome === nomeEtapa);
-    const orcAtual = etapaObj ? Number(etapaObj.orcamento || 0) : 0;
-
-    document.getElementById("editOrcNomeEtapa").value = nomeEtapa;
-    document.getElementById("resumoOrcEtapaModal").innerHTML = `
-      <div><strong>Etapa:</strong> ${escapeHtml(nomeEtapa)}</div>
-      <div style="margin-top:4px;color:var(--muted);">Orçamento atual: <strong>${formatarMoeda(orcAtual)}</strong></div>
+    const row = document.createElement("div");
+    row.className = "item-cotacao-row";
+    row.id = rowId;
+    row.innerHTML = `
+      <input
+        type="number"
+        class="item-cot-qtd"
+        inputmode="decimal"
+        step="any"
+        min="0"
+        value="${escapeHtml(String(qtdInicial))}"
+        placeholder="Qtd"
+        title="Quantidade"
+        oninput="recalcularTotalItensCotacao()"
+      >
+      <input
+        type="text"
+        class="item-cot-desc"
+        list="listaSugestoesDescricao"
+        value="${escapeHtml(descInicial)}"
+        placeholder="Ex: Vigotas 4,50 m, Cimento 50kg..."
+        title="Descrição ou medida do item"
+        oninput="recalcularTotalItensCotacao()"
+      >
+      <div class="money-input-wrap item-cot-valor-wrap">
+        <span class="money-prefix">R$</span>
+        <input
+          type="text"
+          class="item-cot-valor"
+          inputmode="numeric"
+          value="${valorInicial > 0 ? escapeHtml(formatarNumeroBR(valorInicial)) : ""}"
+          placeholder="0,00"
+          title="Valor deste item"
+          oninput="aoDigitarValorItemCotacao(event)"
+        >
+      </div>
+      <div class="item-cot-acoes-mobile">
+        <button
+          type="button"
+          class="btn-rem-item-cot"
+          title="Remover item"
+          onclick="removerLinhaItemCotacao('${rowId}')"
+        >🗑️</button>
+      </div>
     `;
-    definirValorFormatado(orcAtual, "inputNovoOrcamentoEtapa");
-    document.getElementById("modalEditarOrcamentoEtapa").style.display = "flex";
-    setTimeout(() => document.getElementById("inputNovoOrcamentoEtapa").focus(), 60);
+
+    lista.appendChild(row);
+    recalcularTotalItensCotacao();
   }
 
-  function fecharModalOrcamentoEtapa() {
-    document.getElementById("modalEditarOrcamentoEtapa").style.display = "none";
+  function removerLinhaItemCotacao(rowId) {
+    const row = document.getElementById(rowId);
+    if (row) row.remove();
+
+    const lista = document.getElementById("listaItensCotacao");
+    if (lista && lista.children.length === 0) {
+      adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
+    } else {
+      recalcularTotalItensCotacao();
+    }
   }
 
-  function salvarOrcamentoEtapaModal() {
-    const nomeEtapa = document.getElementById("editOrcNomeEtapa").value;
-    const novoValor = obterValorNumericoCampo("inputNovoOrcamentoEtapa");
-    if (!nomeEtapa) return;
-
-    fecharModalOrcamentoEtapa();
-    mostrarLoader(true, "Atualizando orçamento da etapa...");
-
-    chamarBackend("salvarOrcamentoEtapa", { nomeEtapa: nomeEtapa, orcamento: novoValor })
-      .then(dados => {
-        atualizarTela(dados);
-        mostrarToast(`✅ Orçamento de "${nomeEtapa}" atualizado!`);
-      })
-      .catch(tratarErro);
+  function resetarItensCotacao() {
+    const lista = document.getElementById("listaItensCotacao");
+    if (lista) lista.innerHTML = "";
+    contadorItensCotacao = 0;
+    adicionarLinhaItemCotacao({ qtd: "1", descricao: "", valor: 0 });
+    const helper = document.getElementById("cotTotalItensHelper");
+    if (helper) helper.textContent = "Soma automaticamente os itens adicionados abaixo";
   }
 
-  function calcularKPIsEEtapas() {
-    let pago = 0, pendente = 0;
-    const gastoPorEtapa = {};
+  function aoDigitarValorItemCotacao(evento) {
+    const campo = evento && evento.target ? evento.target : null;
+    if (!campo) return;
+    const digitos = String(campo.value || "").replace(/\D/g, "");
+    campo.value = digitos ? formatarNumeroBR(Number(digitos) / 100) : "";
+    recalcularTotalItensCotacao();
+  }
 
-    estado.lancamentos.forEach(l => {
-      if (l.status === "Pago") pago += l.valor;
-      else pendente += l.valor;
-      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + l.valor;
+  function coletarItensCotacao() {
+    const rows = Array.from(document.querySelectorAll("#listaItensCotacao .item-cotacao-row"));
+    const itens = [];
+    let somaValores = 0;
+
+    rows.forEach(row => {
+      const qtdRaw = String(row.querySelector(".item-cot-qtd")?.value || "").trim();
+      const desc = String(row.querySelector(".item-cot-desc")?.value || "").trim();
+      const digitosValor = String(row.querySelector(".item-cot-valor")?.value || "").replace(/\D/g, "");
+      const valor = digitosValor ? Number(digitosValor) / 100 : 0;
+
+      if (desc || valor > 0) {
+        itens.push({
+          qtd: qtdRaw || "1",
+          descricao: desc,
+          valor: valor
+        });
+        somaValores += valor;
+      }
     });
 
-    const totalGasto = pago + pendente;
-    const totalOrcado = (estado.etapas || []).reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
+    return { itens, somaValores };
+  }
 
-    document.getElementById("kpiPago").textContent = formatarMoeda(pago);
-    document.getElementById("kpiPendente").textContent = formatarMoeda(pendente);
-    document.getElementById("kpiTotal").textContent = formatarMoeda(totalGasto);
+  function recalcularTotalItensCotacao() {
+    const { itens, somaValores } = coletarItensCotacao();
+    const campoValorTotal = document.getElementById("cotValor");
+    const campoDescricao = document.getElementById("cotDescricao");
+    const helper = document.getElementById("cotTotalItensHelper");
 
-    const elOrcSub = document.getElementById("kpiOrcamentoObraSub");
-    if (totalOrcado > 0) {
-      const diff = totalOrcado - totalGasto;
-      elOrcSub.textContent = diff >= 0
-        ? `Orçado: ${formatarMoeda(totalOrcado)} • Sobra: ${formatarMoeda(diff)}`
-        : `Orçado: ${formatarMoeda(totalOrcado)} • Excedeu: +${formatarMoeda(Math.abs(diff))}`;
-    } else {
-      elOrcSub.textContent = "Defina orçamentos nas etapas";
-    }
-
-    const cofrinho = calcularSaldoCofrinho();
-    const elCofrinho = document.getElementById("kpiCofrinho");
-    const elCofrinhoSub = document.getElementById("kpiCofrinhoSub");
-    elCofrinho.textContent = formatarMoeda(cofrinho.saldoAtual);
-    elCofrinho.className = "kpi-value " + (cofrinho.saldoAtual >= 0 ? "text-success" : "text-danger");
-    elCofrinhoSub.textContent = cofrinho.baseValor > 0
-      ? `Base: ${formatarMoeda(cofrinho.baseValor)} • Gasto: -${formatarMoeda(cofrinho.gastosDescontados)}`
-      : "Clique em Ajustar para informar o saldo";
-
-    const prog = calcularPercentualObra();
-    document.getElementById("kpiProgressoObra").textContent = prog.pct + "%";
-    document.getElementById("kpiProgressoObraSub").textContent = `${prog.concluidas} de ${prog.total} etapas concluídas`;
-    document.getElementById("pctObraGeral").textContent = prog.pct + "%";
-    document.getElementById("barraObraGeral").style.width = prog.pct + "%";
-    document.getElementById("textoResumoEtapasConcluidas").textContent =
-      `${prog.concluidas} de ${prog.total} etapas concluídas (inclui pintura e esquadrias; exclui mão de obra, locação, alimentação e imprevistos)`;
-
-    const baseM2 = obterMetragemBase();
-    const elPagoM2 = document.getElementById("kpiPagoM2");
-    const elPagoM2Base = document.getElementById("kpiPagoM2Base");
-
-    if (baseM2.m2 > 0) {
-      elPagoM2.textContent = formatarMoeda(pago / baseM2.m2) + "/m²";
-      elPagoM2Base.textContent = baseM2.rotulo;
-    } else {
-      elPagoM2.textContent = "—";
-      elPagoM2Base.textContent = baseM2.rotulo;
-    }
-
-    const containerEtapas = document.getElementById("listaEtapas");
-    containerEtapas.innerHTML = estado.etapas.map(e => {
-      const gasto = gastoPorEtapa[e.nome] || 0;
-      const pctReal = e.orcamento > 0 ? Math.round((gasto / e.orcamento) * 100) : 0;
-      const pctBarra = e.orcamento > 0 ? Math.min((gasto / e.orcamento) * 100, 100) : 0;
-      const estourou = gasto > e.orcamento && e.orcamento > 0;
-      const diferenca = e.orcamento - gasto;
-      const temBotao = etapaTemBotaoConcluir(e.nome);
-      const concluida = temBotao && Boolean(e.concluida);
-      const nomeEscapado = escapeHtml(e.nome);
-      const nomeJs = encodeURIComponent(e.nome);
-
-      const botaoConcluirHtml = temBotao
-        ? `<button
-            type="button"
-            class="btn-check-etapa ${concluida ? "ativo" : ""}"
-            onclick="marcarEtapaConcluida(decodeURIComponent('${nomeJs}'), ${!concluida})"
-          >
-            ${concluida ? "✅ Concluída" : "⬜ Concluir"}
-          </button>`
-        : "";
-
-      let statusOrcamentoHtml = "";
-      let pctTexto = "";
-      if (e.orcamento > 0) {
-        pctTexto = `${pctReal}% do orçado`;
-        if (estourou) {
-          statusOrcamentoHtml = `<span class="text-danger">Excedeu: +${formatarMoeda(Math.abs(diferenca))}</span>`;
-        } else {
-          statusOrcamentoHtml = `<span class="text-success">Sobra: ${formatarMoeda(diferenca)}</span>`;
-        }
+    if (itens.length > 0) {
+      if (somaValores > 0) {
+        campoValorTotal.value = formatarNumeroBR(somaValores);
       } else {
-        pctTexto = gasto > 0 ? "Sem orçamento definido" : "Sem orçamento / sem gastos";
-        statusOrcamentoHtml = `<span style="color:var(--muted);">—</span>`;
+        campoValorTotal.value = "";
       }
 
-      return `
-        <div class="etapa-item ${concluida ? "concluida" : ""} ${estourou ? "estourada" : ""}">
-          <div class="etapa-header">
-            <div class="etapa-titulo-wrap">
-              ${botaoConcluirHtml}
-              <strong>${nomeEscapado}</strong>
-            </div>
-            <div class="etapa-valores-wrap">
-              <span>${formatarMoeda(gasto)} / ${formatarMoeda(e.orcamento)}</span>
-              <button type="button" class="btn-edit-orc-etapa" title="Editar valor orçado" onclick="abrirModalOrcamentoEtapa('${nomeJs}')">✏️ Orçado</button>
-            </div>
-          </div>
-          <div class="progress-bg">
-            <div class="progress-fill ${estourou ? 'over' : ''}" style="width: ${pctBarra}%"></div>
-          </div>
-          <div class="etapa-sub-valores">
-            <span style="color:var(--muted);">${pctTexto}</span>
-            ${statusOrcamentoHtml}
-          </div>
-        </div>
-      `;
-    }).join("");
+      const resumoItens = itens.map(it => {
+        const qtdFormatada = String(it.qtd).replace(".", ",");
+        const parteQtd = qtdFormatada && qtdFormatada !== "1" ? `${qtdFormatada}x ` : "";
+        const parteValor = it.valor > 0 ? ` (${formatarMoeda(it.valor)})` : "";
+        return `${parteQtd}${it.descricao || "Item"}${parteValor}`;
+      }).join(" • ");
+
+      if (campoDescricao) {
+        campoDescricao.value = resumoItens;
+      }
+
+      if (helper) {
+        helper.textContent = `${itens.length} ${itens.length === 1 ? "item" : "itens"} • Soma: ${formatarMoeda(somaValores)}`;
+      }
+    } else if (helper) {
+      helper.textContent = "Soma automaticamente os itens adicionados abaixo";
+    }
+  }
+
+  function extrairItensDaObservacao(obsTexto, descricaoFallback, valorFallback) {
+    const obs = String(obsTexto || "");
+    const matchItens = obs.match(/Itens:\s*(.+)$/);
+
+    if (matchItens && matchItens[1]) {
+      const partes = matchItens[1].split(" | ").map(s => s.trim()).filter(Boolean);
+      const itensExtraidos = partes.map(parte => {
+        const matchValor = parte.match(/:\s*(R\$\s*[\d.,]+)$/);
+        const valorItem = matchValor ? parsearMoedaBR(matchValor[1]) : 0;
+        let semValor = matchValor ? parte.slice(0, matchValor.index).trim() : parte;
+
+        let qtd = "1";
+        let descricao = semValor;
+        const matchQtd = semValor.match(/^([\d,]+(?:\.\d+)?)\s*x\s+(.+)$/i);
+        if (matchQtd) {
+          qtd = matchQtd[1].replace(",", ".");
+          descricao = matchQtd[2].trim();
+        }
+        return { qtd, descricao, valor: valorItem };
+      }).filter(it => it.descricao || it.valor > 0);
+
+      const obsSemItens = obs.slice(0, matchItens.index).replace(/\s*•\s*$/, "").trim();
+      if (itensExtraidos.length > 0) {
+        return { itens: itensExtraidos, obsLimpa: obsSemItens };
+      }
+    }
+
+    return {
+      itens: [{
+        qtd: "1",
+        descricao: descricaoFallback || "",
+        valor: Number(valorFallback || 0)
+      }],
+      obsLimpa: obs
+    };
   }
 
   function editarCotacao(cotId) {
@@ -3895,6 +3437,422 @@
         mostrarToast("✅ Orçamento fechado e lançado nos gastos!");
       })
       .catch(tratarErro);
+  }
+
+  function etapaContaNoPercentual(nomeEtapa) {
+    const normalizado = normalizarNomeEtapa(nomeEtapa);
+    if (!normalizado) return false;
+    return !ETAPAS_EXCLUIDAS_PERCENTUAL.some(termo => normalizado === termo || normalizado.includes(termo));
+  }
+
+  function etapaTemBotaoConcluir(nomeEtapa) {
+    const normalizado = normalizarNomeEtapa(nomeEtapa);
+    if (!normalizado) return false;
+    return !ETAPAS_SEM_BOTAO_CONCLUIR.includes(normalizado);
+  }
+
+  function calcularPercentualObra() {
+    const etapas = (estado.etapas || []).filter(e => etapaContaNoPercentual(e.nome));
+    if (etapas.length === 0) return { pct: 0, concluidas: 0, total: 0 };
+
+    const concluidas = etapas.filter(e => Boolean(e.concluida)).length;
+    const pct = Math.round((concluidas / etapas.length) * 100);
+    return { pct, concluidas, total: etapas.length };
+  }
+
+  function marcarEtapaConcluida(nomeEtapa, novoEstado) {
+    mostrarLoader(true, novoEstado ? "Marcando etapa como concluída..." : "Reabrindo etapa...");
+    chamarBackend("alternarEtapaConcluida", { nomeEtapa, novoEstado })
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast(novoEstado ? `✅ "${nomeEtapa}" concluída!` : `🔄 "${nomeEtapa}" reaberta`);
+      })
+      .catch(tratarErro);
+  }
+
+  function abrirModalOrcamentoEtapa(nomeEtapaCodificado) {
+    const nomeEtapa = decodeURIComponent(nomeEtapaCodificado);
+    const etapaObj = (estado.etapas || []).find(item => item.nome === nomeEtapa);
+    const orcAtual = etapaObj ? Number(etapaObj.orcamento || 0) : 0;
+
+    document.getElementById("editOrcNomeEtapa").value = nomeEtapa;
+    document.getElementById("resumoOrcEtapaModal").innerHTML = `
+      <div><strong>Etapa:</strong> ${escapeHtml(nomeEtapa)}</div>
+      <div style="margin-top:4px;color:var(--muted);">Orçamento atual: <strong>${formatarMoeda(orcAtual)}</strong></div>
+    `;
+    definirValorFormatado(orcAtual, "inputNovoOrcamentoEtapa");
+    document.getElementById("modalEditarOrcamentoEtapa").style.display = "flex";
+    setTimeout(() => document.getElementById("inputNovoOrcamentoEtapa").focus(), 60);
+  }
+
+  function fecharModalOrcamentoEtapa() {
+    document.getElementById("modalEditarOrcamentoEtapa").style.display = "none";
+  }
+
+  function salvarOrcamentoEtapaModal() {
+    const nomeEtapa = document.getElementById("editOrcNomeEtapa").value;
+    const novoValor = obterValorNumericoCampo("inputNovoOrcamentoEtapa");
+    if (!nomeEtapa) return;
+
+    fecharModalOrcamentoEtapa();
+    mostrarLoader(true, "Atualizando orçamento da etapa...");
+
+    chamarBackend("salvarOrcamentoEtapa", { nomeEtapa: nomeEtapa, orcamento: novoValor })
+      .then(dados => {
+        atualizarTela(dados);
+        mostrarToast(`✅ Orçamento de "${nomeEtapa}" atualizado!`);
+      })
+      .catch(tratarErro);
+  }
+
+  function calcularKPIsEEtapas() {
+    let pago = 0, pendente = 0;
+    const gastoPorEtapa = {};
+
+    estado.lancamentos.forEach(l => {
+      if (l.status === "Pago") pago += l.valor;
+      else pendente += l.valor;
+      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + l.valor;
+    });
+
+    const totalGasto = pago + pendente;
+    const totalOrcado = (estado.etapas || []).reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
+
+    document.getElementById("kpiPago").textContent = formatarMoeda(pago);
+    document.getElementById("kpiPendente").textContent = formatarMoeda(pendente);
+    document.getElementById("kpiTotal").textContent = formatarMoeda(totalGasto);
+
+    const elOrcSub = document.getElementById("kpiOrcamentoObraSub");
+    if (totalOrcado > 0) {
+      const diff = totalOrcado - totalGasto;
+      elOrcSub.textContent = diff >= 0
+        ? `Orçado: ${formatarMoeda(totalOrcado)} • Sobra: ${formatarMoeda(diff)}`
+        : `Orçado: ${formatarMoeda(totalOrcado)} • Excedeu: +${formatarMoeda(Math.abs(diff))}`;
+    } else {
+      elOrcSub.textContent = "Defina orçamentos nas etapas";
+    }
+
+    const cofrinho = calcularSaldoCofrinho();
+    const elCofrinho = document.getElementById("kpiCofrinho");
+    const elCofrinhoSub = document.getElementById("kpiCofrinhoSub");
+    elCofrinho.textContent = formatarMoeda(cofrinho.saldoAtual);
+    elCofrinho.className = "kpi-value " + (cofrinho.saldoAtual >= 0 ? "text-success" : "text-danger");
+    elCofrinhoSub.textContent = cofrinho.baseValor > 0
+      ? `Base: ${formatarMoeda(cofrinho.baseValor)} • Gasto: -${formatarMoeda(cofrinho.gastosDescontados)}`
+      : "Clique em Ajustar para informar o saldo";
+
+    const prog = calcularPercentualObra();
+    document.getElementById("kpiProgressoObra").textContent = prog.pct + "%";
+    document.getElementById("kpiProgressoObraSub").textContent = `${prog.concluidas} de ${prog.total} etapas concluídas`;
+    document.getElementById("pctObraGeral").textContent = prog.pct + "%";
+    document.getElementById("barraObraGeral").style.width = prog.pct + "%";
+    document.getElementById("textoResumoEtapasConcluidas").textContent =
+      `${prog.concluidas} de ${prog.total} etapas concluídas (inclui pintura e esquadrias; exclui mão de obra, locação, alimentação e imprevistos)`;
+
+    const baseM2 = obterMetragemBase();
+    const elPagoM2 = document.getElementById("kpiPagoM2");
+    const elPagoM2Base = document.getElementById("kpiPagoM2Base");
+
+    if (baseM2.m2 > 0) {
+      elPagoM2.textContent = formatarMoeda(pago / baseM2.m2) + "/m²";
+      elPagoM2Base.textContent = baseM2.rotulo;
+    } else {
+      elPagoM2.textContent = "—";
+      elPagoM2Base.textContent = baseM2.rotulo;
+    }
+
+    const containerEtapas = document.getElementById("listaEtapas");
+    containerEtapas.innerHTML = estado.etapas.map(e => {
+      const gasto = gastoPorEtapa[e.nome] || 0;
+      const pctReal = e.orcamento > 0 ? Math.round((gasto / e.orcamento) * 100) : 0;
+      const pctBarra = e.orcamento > 0 ? Math.min((gasto / e.orcamento) * 100, 100) : 0;
+      const estourou = gasto > e.orcamento && e.orcamento > 0;
+      const diferenca = e.orcamento - gasto;
+      const temBotao = etapaTemBotaoConcluir(e.nome);
+      const concluida = temBotao && Boolean(e.concluida);
+      const nomeEscapado = escapeHtml(e.nome);
+      const nomeJs = encodeURIComponent(e.nome);
+
+      const botaoConcluirHtml = temBotao
+        ? `<button
+            type="button"
+            class="btn-check-etapa ${concluida ? "ativo" : ""}"
+            onclick="marcarEtapaConcluida(decodeURIComponent('${nomeJs}'), ${!concluida})"
+          >
+            ${concluida ? "✅ Concluída" : "⬜ Concluir"}
+          </button>`
+        : "";
+
+      let statusOrcamentoHtml = "";
+      let pctTexto = "";
+      if (e.orcamento > 0) {
+        pctTexto = `${pctReal}% do orçado`;
+        if (estourou) {
+          statusOrcamentoHtml = `<span class="text-danger">Excedeu: +${formatarMoeda(Math.abs(diferenca))}</span>`;
+        } else {
+          statusOrcamentoHtml = `<span class="text-success">Sobra: ${formatarMoeda(diferenca)}</span>`;
+        }
+      } else {
+        pctTexto = gasto > 0 ? "Sem orçamento definido" : "Sem orçamento / sem gastos";
+        statusOrcamentoHtml = `<span style="color:var(--muted);">—</span>`;
+      }
+
+      return `
+        <div class="etapa-item ${concluida ? "concluida" : ""} ${estourou ? "estourada" : ""}">
+          <div class="etapa-header">
+            <div class="etapa-titulo-wrap">
+              ${botaoConcluirHtml}
+              <strong>${nomeEscapado}</strong>
+            </div>
+            <div class="etapa-valores-wrap">
+              <span>${formatarMoeda(gasto)} / ${formatarMoeda(e.orcamento)}</span>
+              <button type="button" class="btn-edit-orc-etapa" title="Editar valor orçado" onclick="abrirModalOrcamentoEtapa('${nomeJs}')">✏️ Orçado</button>
+            </div>
+          </div>
+          <div class="progress-bg">
+            <div class="progress-fill ${estourou ? 'over' : ''}" style="width: ${pctBarra}%"></div>
+          </div>
+          <div class="etapa-sub-valores">
+            <span style="color:var(--muted);">${pctTexto}</span>
+            ${statusOrcamentoHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function alternarPainelRelatorio(forcarExpandir) {
+    const painel = document.getElementById("secRelatorio");
+    const icone = document.getElementById("toggleRelatorioIcon");
+    const header = painel.querySelector(".panel-collapsible-header");
+    const estaMinimizado = painel.classList.contains("minimizado");
+    const expandir = typeof forcarExpandir === "boolean" ? forcarExpandir : estaMinimizado;
+
+    if (expandir) {
+      painel.classList.remove("minimizado");
+      if (icone) icone.textContent = "▲ Minimizar";
+      if (header) header.setAttribute("aria-expanded", "true");
+      gerarTextoRelatorioObra();
+    } else {
+      painel.classList.add("minimizado");
+      if (icone) icone.textContent = "▼ Expandir";
+      if (header) header.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function limparPeriodoRelatorio() {
+    document.getElementById("relatorioDataInicio").value = "";
+    document.getElementById("relatorioDataFim").value = "";
+    gerarTextoRelatorioObra();
+  }
+
+  function gerarTextoRelatorioObra() {
+    const textarea = document.getElementById("textoRelatorioObra");
+    if (!textarea) return;
+
+    const etapaSelecionada = document.getElementById("relatorioEtapa").value;
+    const modo = document.getElementById("relatorioIncluirItens").value;
+    const dataInicio = String(document.getElementById("relatorioDataInicio").value || "").trim();
+    const dataFim = String(document.getElementById("relatorioDataFim").value || "").trim();
+
+    if (dataInicio && dataFim && dataInicio > dataFim) {
+      mostrarToast("⚠️ A data inicial não pode ser maior que a data final.", "alerta");
+    }
+
+    const hojeBR = new Date().toLocaleDateString("pt-BR");
+    const prog = calcularPercentualObra();
+    const cofrinho = calcularSaldoCofrinho();
+
+    const etapasAlvo = etapaSelecionada
+      ? (estado.etapas || []).filter(e => e.nome === etapaSelecionada)
+      : (estado.etapas || []);
+
+    const lancAlvo = (estado.lancamentos || []).filter(l => {
+      if (etapaSelecionada && l.etapa !== etapaSelecionada) return false;
+      const dt = String(l.data || "").trim();
+      if (!dt) return !dataInicio && !dataFim;
+      if (dataInicio && dt < dataInicio) return false;
+      if (dataFim && dt > dataFim) return false;
+      return true;
+    });
+
+    let totalPago = 0;
+    let totalPendente = 0;
+    const gastoPorEtapa = {};
+
+    lancAlvo.forEach(l => {
+      const v = Number(l.valor || 0);
+      if (l.status === "Pago") totalPago += v;
+      else totalPendente += v;
+      gastoPorEtapa[l.etapa] = (gastoPorEtapa[l.etapa] || 0) + v;
+    });
+
+    const totalGeral = totalPago + totalPendente;
+    const totalOrcado = etapasAlvo.reduce((acc, e) => acc + Number(e.orcamento || 0), 0);
+    const saldoOrcamento = totalOrcado - totalGeral;
+
+    const inicioBR = dataInicio ? dataInicio.split("-").reverse().join("/") : "início";
+    const fimBR = dataFim ? dataFim.split("-").reverse().join("/") : "hoje";
+    const textoPeriodo = (dataInicio || dataFim) ? `${inicioBR} até ${fimBR}` : "Todo o período";
+
+    const linhas = [];
+    linhas.push("🏗️ RESUMO FINANCEIRO DA OBRA");
+    linhas.push(`Gerado em: ${hojeBR}`);
+    linhas.push(`Período: ${textoPeriodo}`);
+    if (etapaSelecionada) {
+      linhas.push(`Escopo: Etapa "${etapaSelecionada}"`);
+    } else {
+      linhas.push(`Andamento geral: ${prog.pct}% (${prog.concluidas}/${prog.total} etapas concluídas)`);
+      const d = estado.dadosObra || {};
+      if (d.tamanhoTerrenoM2) linhas.push(`Terreno: ${formatarM2(d.tamanhoTerrenoM2)}${d.observacoesTerreno ? " (" + d.observacoesTerreno + ")" : ""}`);
+      if (d.areaConstruidaM2) linhas.push(`Área construída/prevista: ${formatarM2(d.areaConstruidaM2)}`);
+    }
+    linhas.push("");
+    linhas.push(`✅ Total Pago: ${formatarMoeda(totalPago)}`);
+    linhas.push(`⏳ Pendente a Pagar: ${formatarMoeda(totalPendente)}`);
+    linhas.push(`💰 Custo Total: ${formatarMoeda(totalGeral)}`);
+    if (totalOrcado > 0) {
+      linhas.push(`🎯 Total Orçado: ${formatarMoeda(totalOrcado)}`);
+      linhas.push(saldoOrcamento >= 0
+        ? `🟢 Margem / Sobra: ${formatarMoeda(saldoOrcamento)}`
+        : `🔴 Acima do orçado: +${formatarMoeda(Math.abs(saldoOrcamento))}`);
+    }
+    if (!etapaSelecionada && cofrinho.baseValor > 0) {
+      linhas.push(`🐷 Cofrinho atual: ${formatarMoeda(cofrinho.saldoAtual)}`);
+    }
+
+    linhas.push("");
+    linhas.push("📌 POR ETAPA:");
+    etapasAlvo.forEach(e => {
+      const g = gastoPorEtapa[e.nome] || 0;
+      const orc = Number(e.orcamento || 0);
+      const statusMarcador = e.concluida ? " [CONCLUÍDA]" : "";
+      if (orc > 0) {
+        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)} / ${formatarMoeda(orc)}`);
+      } else {
+        linhas.push(`• ${e.nome}${statusMarcador}: ${formatarMoeda(g)}`);
+      }
+    });
+
+    if (modo === "detalhado") {
+      linhas.push("");
+      linhas.push(`🧾 LANÇAMENTOS (${lancAlvo.length}):`);
+      if (lancAlvo.length === 0) {
+        linhas.push("• Nenhum lançamento no período selecionado.");
+      } else {
+        lancAlvo.forEach(l => {
+          const dt = l.data ? l.data.split("-").reverse().join("/") : "-";
+          linhas.push(`• ${dt} | ${l.descricao} (${l.etapa}) - ${formatarMoeda(l.valor)} [${l.status}]`);
+        });
+      }
+    }
+
+    textarea.value = linhas.join("\n");
+  }
+
+  function copiarRelatorioObra() {
+    gerarTextoRelatorioObra();
+    const texto = document.getElementById("textoRelatorioObra").value;
+    if (!texto) return;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto)
+        .then(() => mostrarToast("📋 Resumo copiado!"))
+        .catch(() => copiarFallbackTextarea());
+    } else {
+      copiarFallbackTextarea();
+    }
+  }
+
+  function copiarFallbackTextarea() {
+    const el = document.getElementById("textoRelatorioObra");
+    el.focus();
+    el.select();
+    try {
+      document.execCommand("copy");
+      mostrarToast("📋 Resumo copiado!");
+    } catch (_) {
+      mostrarToast("⚠️ Selecione o texto e copie manualmente.", "alerta");
+    }
+  }
+
+  /* =========================================================================
+     [BLOCO 6] LANÇAMENTOS, ANEXOS, HISTÓRICO, EXCLUSÕES E INICIALIZAÇÃO
+     ========================================================================= */
+  function irParaSecao(secaoId, navId) {
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+    if (navId) document.getElementById(navId).classList.add("active");
+
+    if (secaoId === "secOrcamentos") {
+      alternarPainelOrcamentos(true);
+    }
+
+    const alvo = document.getElementById(secaoId);
+    if (alvo) {
+      const y = alvo.getBoundingClientRect().top + window.scrollY - 64;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  }
+
+  function processarArquivo(evento) {
+    const arquivo = evento.target.files && evento.target.files[0];
+    if (!arquivo) return;
+
+    if (arquivo.size > MAX_BYTES_ANEXO) {
+      mostrarToast("⚠️ O arquivo excede 8 MB. Escolha uma foto menor.", "alerta");
+      evento.target.value = "";
+      return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = function(e) {
+      const dataUrl = String(e.target.result || "");
+      const partes = dataUrl.split(",");
+      if (partes.length !== 2) return;
+
+      anexoSelecionado = {
+        nomeOriginal: arquivo.name,
+        mimeType: arquivo.type || "application/octet-stream",
+        base64: partes[1],
+        dataUrl: dataUrl
+      };
+
+      renderizarBoxAnexo();
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  function renderizarBoxAnexo() {
+    const box = document.getElementById("boxAnexo");
+    const img = document.getElementById("imgPreviewAnexo");
+    const txt = document.getElementById("txtNomeAnexo");
+    const urlExistente = document.getElementById("editComprovanteUrl").value;
+
+    if (anexoSelecionado) {
+      box.style.display = "flex";
+      txt.textContent = anexoSelecionado.nomeOriginal;
+      if (anexoSelecionado.mimeType.startsWith("image/") && anexoSelecionado.dataUrl) {
+        img.src = anexoSelecionado.dataUrl;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    } else if (urlExistente) {
+      box.style.display = "flex";
+      img.style.display = "none";
+      txt.textContent = "Comprovante já salvo no Drive";
+    } else {
+      box.style.display = "none";
+      img.style.display = "none";
+      txt.textContent = "";
+    }
+  }
+
+  function limparAnexo() {
+    anexoSelecionado = null;
+    document.getElementById("arquivoComprovante").value = "";
+    document.getElementById("editComprovanteUrl").value = "";
+    renderizarBoxAnexo();
   }
 
   function solicitarExclusaoCotacao(id) {
@@ -4161,6 +4119,91 @@
       })
       .catch(tratarErro);
   }
+
+  function atualizarTela(dados) {
+    estado = dados;
+    estado.cotacoes = Array.isArray(dados.cotacoes) ? dados.cotacoes : [];
+    estado.usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+
+    document.getElementById("linkPlanilha").href = estado.planilhaUrl || "#";
+    document.getElementById("linkPasta").href = estado.pastaComprovantesUrl || "#";
+
+    renderizarResumoTerreno();
+    atualizarSugestoesRapidas();
+
+    const selEtapa = document.getElementById("etapa");
+    const selFiltroEtapa = document.getElementById("filtroEtapa");
+    const selCotEtapa = document.getElementById("cotEtapaSugerida");
+    const selFecharEtapa = document.getElementById("fecharEtapa");
+    const selRelEtapa = document.getElementById("relatorioEtapa");
+
+    const etapaAtual = selEtapa.value;
+    const filtroAtual = selFiltroEtapa.value;
+    const cotEtapaAtual = selCotEtapa.value;
+    const relEtapaAtual = selRelEtapa.value;
+
+    const opcoesEtapas = estado.etapas.map(e => `<option value="${escapeHtml(e.nome)}">${escapeHtml(e.nome)}</option>`).join("");
+    selEtapa.innerHTML = opcoesEtapas;
+    selFiltroEtapa.innerHTML = `<option value="">Todas as Etapas</option>` + opcoesEtapas;
+    selCotEtapa.innerHTML = `<option value="">Definir ao fechar...</option>` + opcoesEtapas;
+    selFecharEtapa.innerHTML = opcoesEtapas;
+    selRelEtapa.innerHTML = `<option value="">Obra Completa (Todas as Etapas)</option>` + opcoesEtapas;
+
+    if (etapaAtual) selEtapa.value = etapaAtual;
+    if (filtroAtual) selFiltroEtapa.value = filtroAtual;
+    if (cotEtapaAtual) selCotEtapa.value = cotEtapaAtual;
+    if (relEtapaAtual) selRelEtapa.value = relEtapaAtual;
+
+    const selPag = document.getElementById("pagamento");
+    const selFecharPag = document.getElementById("fecharPagamento");
+    const pagAtual = selPag.value;
+    const opcoesPag = estado.pagamentos.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    selPag.innerHTML = opcoesPag;
+    selFecharPag.innerHTML = opcoesPag;
+    if (pagAtual) selPag.value = pagAtual;
+
+    registrarEventoSelecaoManualEtapa();
+    if (!sugerirEtapaPorDescricao(false)) {
+      sugerirEtapaPorFornecedor(false);
+    }
+
+    calcularKPIsEEtapas();
+    renderizarCotacoes();
+    renderizarTabela();
+    renderizarListaUsuarios();
+    if (!document.getElementById("secRelatorio").classList.contains("minimizado")) {
+      gerarTextoRelatorioObra();
+    }
+    mostrarLoader(false);
+  }
+
+  window.onload = () => {
+    registrarServiceWorker();
+    registrarEventoSelecaoManualEtapa();
+    resetarItensCotacao();
+
+    const hoje = new Date();
+    document.getElementById("data").valueAsDate = hoje;
+    document.getElementById("cotData").valueAsDate = hoje;
+    document.getElementById("fecharData").valueAsDate = hoje;
+    definirStatus("Pago");
+
+    alternarPainelOrcamentos(window.innerWidth < 768);
+
+    const usuarioSalvo = sessionStorage.getItem(CHAVE_SESSAO_USUARIO);
+    if (usuarioSalvo) {
+      document.getElementById("loginUsuario").value = usuarioSalvo;
+      ocultarTelaLogin();
+      mostrarLoader(true, "Carregando dados da obra...");
+      chamarBackend("carregarDadosSistema")
+        .then(atualizarTela)
+        .catch(tratarErro);
+    } else {
+      document.getElementById("loginUsuario").value = "rodrigo";
+      mostrarLoader(false);
+      exibirTelaLogin(false);
+    }
+  };
 </script>
 </body>
 </html>
