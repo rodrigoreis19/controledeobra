@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,14 +29,24 @@
       --nav-h: 64px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
       padding-bottom: calc(var(--nav-h) + 24px);
@@ -45,20 +55,24 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       position: sticky;
       top: 0;
       z-index: 40;
+      width: 100%;
+      max-width: 100%;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1rem;
       line-height: 1.2;
+      min-width: 0;
     }
 
     .header-actions {
@@ -66,20 +80,23 @@
       gap: 6px;
       align-items: center;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .btn-sheet, .btn-folder, .btn-users-hdr, .btn-logout-hdr, .btn-refresh-hdr {
       color: #fff;
       text-decoration: none;
-      padding: 8px 10px;
+      padding: 6px 9px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       white-space: nowrap;
-      min-height: 36px;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      max-width: 100%;
     }
 
     .btn-refresh-hdr { background: #0284c7; }
@@ -102,12 +119,15 @@
       flex-wrap: wrap;
       font-size: 0.85rem;
       font-weight: 700;
+      max-width: 100%;
     }
 
     .container {
+      width: 100%;
       max-width: 1000px;
-      margin: 14px auto;
+      margin: 12px auto;
       padding: 0 12px;
+      overflow-x: hidden;
     }
 
     .terreno-banner {
@@ -121,6 +141,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      max-width: 100%;
     }
 
     .terreno-resumo {
@@ -128,7 +149,9 @@
       color: var(--text);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .terreno-pill {
@@ -136,7 +159,9 @@
       padding: 4px 10px;
       border-radius: 99px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .btn-outline-sm {
@@ -149,52 +174,60 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      max-width: 100%;
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 14px;
+      width: 100%;
     }
 
     @media (min-width: 768px) {
       .kpi-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
       }
     }
 
     .kpi-card {
       background: var(--card);
-      padding: 14px;
+      padding: 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      min-width: 0;
+      overflow: hidden;
     }
 
     .kpi-title {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-transform: uppercase;
       font-weight: 700;
       letter-spacing: 0.03em;
+      overflow-wrap: anywhere;
     }
 
     .kpi-value {
-      font-size: 1.2rem;
+      font-size: 1.08rem;
       font-weight: 800;
       margin-top: 4px;
+      overflow-wrap: anywhere;
     }
 
     .kpi-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
       margin-top: 3px;
       font-weight: 600;
+      overflow-wrap: anywhere;
     }
 
     @media (min-width: 768px) {
+      .kpi-card { padding: 14px; }
       .kpi-value { font-size: 1.35rem; }
     }
 
@@ -205,21 +238,31 @@
     .panel {
       background: var(--card);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       border: 1px solid var(--border);
       margin-bottom: 14px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 700px) {
+      .panel { padding: 16px; }
     }
 
     .panel h2 {
       margin: 0 0 14px 0;
-      font-size: 1rem;
+      font-size: 0.98rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
+      min-width: 0;
     }
 
     .panel-collapsible-header {
@@ -241,14 +284,22 @@
       display: none;
     }
 
+    .panel-collapsible-body {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
     .toggle-pill {
       background: #eff6ff;
       color: var(--accent);
       border: 1px solid #bfdbfe;
       padding: 3px 9px;
       border-radius: 99px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .obra-progresso-box {
@@ -257,6 +308,7 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 14px;
+      max-width: 100%;
     }
 
     .obra-progresso-top {
@@ -279,6 +331,7 @@
       height: 14px;
       border-radius: 99px;
       overflow: hidden;
+      width: 100%;
     }
 
     .progress-obra-fill {
@@ -293,6 +346,8 @@
       border-radius: 10px;
       border: 1px solid #e2e8f0;
       background: #ffffff;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .etapa-item.concluida {
@@ -313,6 +368,7 @@
       font-size: 0.85rem;
       margin-bottom: 6px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .etapa-titulo-wrap {
@@ -320,6 +376,8 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .etapa-valores-wrap {
@@ -327,6 +385,8 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .btn-edit-orc-etapa {
@@ -379,6 +439,7 @@
       height: 8px;
       border-radius: 99px;
       overflow: hidden;
+      width: 100%;
     }
     .progress-fill {
       height: 100%;
@@ -389,13 +450,15 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
+      width: 100%;
+      max-width: 100%;
     }
 
     @media (min-width: 700px) {
       .form-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .form-group.full {
         grid-column: 1 / -1;
@@ -405,6 +468,8 @@
     .form-group {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
     }
 
     label {
@@ -412,19 +477,24 @@
       font-weight: 700;
       margin-bottom: 5px;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
 
     .helper-inline {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 4px;
       font-weight: 600;
+      overflow-wrap: anywhere;
     }
 
     .money-input-wrap {
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .money-prefix {
@@ -432,28 +502,34 @@
       left: 12px;
       font-weight: 800;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       pointer-events: none;
+      z-index: 1;
     }
 
     .money-input-wrap input {
       width: 100%;
-      padding-left: 42px;
+      min-width: 0;
+      max-width: 100%;
+      padding-left: 38px;
       font-weight: 700;
     }
 
     input, select, textarea {
-      min-height: 46px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
       padding: 10px 12px;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 16px;
       background: #fff;
       color: var(--text);
     }
 
     textarea {
-      min-height: 160px;
+      min-height: 150px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.82rem;
       line-height: 1.45;
@@ -462,7 +538,7 @@
 
     input[type="file"] {
       padding: 8px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       background: #f8fafc;
     }
 
@@ -475,8 +551,16 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px;
       margin-top: 2px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    @media (min-width: 641px) {
+      .itens-cotacao-box { padding: 12px; }
     }
 
     .itens-cotacao-header {
@@ -486,50 +570,73 @@
       gap: 8px;
       margin-bottom: 10px;
       flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .itens-cotacao-header > div {
+      min-width: 0;
+      flex: 1 1 180px;
     }
 
     .itens-cotacao-lista {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
+      min-width: 0;
     }
 
     .item-cotacao-row {
       display: grid;
-      grid-template-columns: 78px 1fr 132px 38px;
+      grid-template-columns: minmax(64px, 78px) minmax(0, 1fr) minmax(110px, 132px) 38px;
       gap: 8px;
       align-items: center;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 8px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .item-cotacao-row > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     @media (max-width: 640px) {
       .item-cotacao-row {
-        grid-template-columns: 74px 1fr 38px;
+        grid-template-columns: minmax(58px, 72px) minmax(0, 1fr);
+        gap: 8px;
       }
       .item-cotacao-row .item-cot-valor-wrap {
-        grid-column: 1 / -2;
+        grid-column: 1 / 2;
+        min-width: 0;
       }
-      .item-cotacao-row .btn-rem-item-cot {
-        justify-self: end;
+      .item-cotacao-row .item-cot-acoes-mobile {
+        grid-column: 2 / 3;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
       }
     }
 
     .item-cotacao-row input {
       min-height: 40px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
+      padding: 8px 8px;
+      font-size: 16px;
+      width: 100%;
+      min-width: 0;
     }
 
     .item-cotacao-row .money-prefix {
-      left: 10px;
-      font-size: 0.85rem;
+      left: 8px;
+      font-size: 0.82rem;
     }
 
     .item-cotacao-row .money-input-wrap input {
-      padding-left: 34px;
+      padding-left: 30px;
     }
 
     .btn-add-item-cot {
@@ -542,6 +649,8 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-add-item-cot:active {
@@ -560,6 +669,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .anexo-box {
@@ -573,6 +683,7 @@
       align-items: center;
       gap: 8px;
       font-size: 0.84rem;
+      max-width: 100%;
     }
 
     .anexo-preview {
@@ -610,7 +721,7 @@
 
     .quick-values {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
@@ -620,6 +731,7 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+      max-width: 100%;
     }
 
     .chip-tag {
@@ -629,9 +741,11 @@
       color: var(--text);
       border: 1px solid #cbd5e1;
       border-radius: 99px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .chip-tag:active {
@@ -647,28 +761,30 @@
       color: var(--accent);
       border: 1px solid #bfdbfe;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      min-width: 0;
     }
 
     .chip-btn:active { background: #dbeafe; }
 
     .segmented {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
     .seg-btn {
-      min-height: 46px;
+      min-height: 44px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      min-width: 0;
     }
 
     .seg-btn.active-pago {
@@ -686,8 +802,10 @@
     .btn-row {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
       flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
     }
 
     button {
@@ -699,10 +817,12 @@
     .btn-primary {
       background: var(--accent);
       color: #fff;
-      flex: 1;
-      min-height: 50px;
+      flex: 1 1 180px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 14px;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
 
@@ -714,38 +834,43 @@
     .btn-success-sm {
       background: var(--success);
       color: #fff;
-      min-height: 42px;
+      min-height: 40px;
       padding: 0 14px;
       border-radius: 9px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      max-width: 100%;
     }
 
     .btn-danger {
       background: var(--danger);
       color: #fff;
-      flex: 1;
-      min-height: 48px;
+      flex: 1 1 140px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 12px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .btn-secondary {
       background: #e2e8f0;
       color: var(--text);
-      min-height: 50px;
+      min-height: 48px;
       padding: 0 14px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      max-width: 100%;
     }
 
     .btn-fechar-cot {
       background: var(--success);
       color: #fff;
-      min-height: 36px;
-      padding: 0 12px;
+      min-height: 34px;
+      padding: 0 10px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      max-width: 100%;
     }
 
     .cotacao-resumo-bar {
@@ -759,7 +884,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .cotacao-list {
@@ -767,6 +894,8 @@
       flex-direction: column;
       gap: 10px;
       margin-top: 10px;
+      width: 100%;
+      min-width: 0;
     }
 
     .cotacao-card {
@@ -777,6 +906,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .cotacao-card.melhor-opcao {
@@ -793,17 +926,25 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cotacao-top > div:first-child {
+      flex: 1 1 180px;
+      min-width: 0;
     }
 
     .cotacao-local {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--primary);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      overflow-wrap: anywhere;
     }
 
     .badge-melhor {
@@ -811,8 +952,9 @@
       color: #ffffff;
       padding: 2px 8px;
       border-radius: 99px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .badge-diff {
@@ -820,25 +962,30 @@
       color: #92400e;
       padding: 2px 8px;
       border-radius: 99px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .cotacao-desc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text);
       margin-top: 2px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cotacao-valor {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       white-space: nowrap;
     }
 
     .cotacao-meta {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cotacao-footer {
@@ -849,18 +996,20 @@
       flex-wrap: wrap;
       padding-top: 6px;
       border-top: 1px solid #e2e8f0;
+      min-width: 0;
     }
 
     .filters {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       margin-bottom: 10px;
+      width: 100%;
     }
 
     @media (min-width: 640px) {
       .filters {
-        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
         gap: 10px;
       }
     }
@@ -876,14 +1025,18 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .filtro-resumo-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .filtro-pill {
@@ -892,7 +1045,9 @@
       border-radius: 99px;
       padding: 4px 10px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .btn-limpar-filtros {
@@ -910,6 +1065,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
 
     .tx-card {
@@ -917,31 +1074,40 @@
       border-radius: 10px;
       padding: 12px;
       background: #f8fafc;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .tx-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .tx-title {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
     }
 
     .tx-amount {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tx-meta {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
+      overflow-wrap: anywhere;
     }
 
     .tx-actions {
@@ -960,21 +1126,23 @@
       gap: 6px;
       align-items: center;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .icon-action, .anexo-link {
-      min-height: 36px;
-      padding: 0 10px;
+      min-height: 34px;
+      padding: 0 9px;
       border-radius: 8px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      max-width: 100%;
     }
 
     .anexo-link {
@@ -983,7 +1151,7 @@
       color: var(--accent);
     }
 
-    .table-wrap { display: none; overflow-x: auto; }
+    .table-wrap { display: none; overflow-x: auto; max-width: 100%; }
 
     @media (min-width: 768px) {
       .mobile-list { display: none; }
@@ -995,14 +1163,15 @@
     th { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
 
     .badge {
-      min-height: 32px;
+      min-height: 30px;
       padding: 4px 10px;
       border-radius: 99px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      white-space: nowrap;
     }
     .badge-pago { background: var(--success-bg); color: #166534; }
     .badge-pendente { background: var(--warning-bg); color: #92400e; }
@@ -1023,18 +1192,20 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       z-index: 120;
+      overflow-x: hidden;
     }
 
     .modal-card {
       background: var(--card);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
       width: 100%;
       max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
+      overflow-x: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
       border: 1px solid var(--border);
     }
@@ -1057,8 +1228,9 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px 16px 28px;
+      padding: 16px 14px 28px;
       z-index: 300;
+      overflow-x: hidden;
     }
 
     @media (min-width: 768px) {
@@ -1112,6 +1284,7 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
+      max-width: 100%;
     }
 
     .user-box-title {
@@ -1132,6 +1305,7 @@
       border-radius: 8px;
       margin-bottom: 6px;
       font-size: 0.85rem;
+      min-width: 0;
     }
 
     .btn-rem-user {
@@ -1143,6 +1317,7 @@
       min-height: 30px;
       font-size: 0.76rem;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .toast-box {
@@ -1154,14 +1329,14 @@
       color: #ffffff;
       padding: 10px 16px;
       border-radius: 99px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
       z-index: 350;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      max-width: calc(100vw - 28px);
+      max-width: calc(100vw - 24px);
       text-align: center;
     }
 
@@ -1196,11 +1371,13 @@
       bottom: 0;
       left: 0;
       right: 0;
+      width: 100%;
+      max-width: 100vw;
       height: var(--nav-h);
       background: #ffffff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       z-index: 50;
       box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06);
     }
@@ -1213,13 +1390,14 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 6px 2px;
+      min-width: 0;
     }
 
     .nav-btn span.ico {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       line-height: 1;
     }
 
@@ -1241,8 +1419,10 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1rem;
       z-index: 250;
+      padding: 16px;
+      text-align: center;
     }
 
     @media print {
@@ -1379,7 +1559,7 @@
       <div class="kpi-sub" id="kpiOrcamentoObraSub">Orçado: R$ 0,00</div>
     </div>
     <div class="kpi-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
         <div class="kpi-title">🐷 Cofrinho</div>
         <button type="button" class="btn-outline-sm" style="min-height:24px;padding:0 8px;font-size:0.72rem;" onclick="abrirModalCofrinho()">✏️ Ajustar</button>
       </div>
@@ -1491,8 +1671,8 @@
   <div id="secOrcamentos" class="panel">
     <h2 class="panel-collapsible-header" onclick="alternarPainelOrcamentos()" role="button" tabindex="0" aria-expanded="true">
       <span id="cotFormTitulo">📋 Orçamentos / Cotações de Locais</span>
-      <span style="display:inline-flex;align-items:center;gap:8px;">
-        <span id="contadorCotacoes" style="font-size:0.8rem;color:var(--muted);font-weight:700;">0 cotações</span>
+      <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="contadorCotacoes" style="font-size:0.78rem;color:var(--muted);font-weight:700;">0 cotações</span>
         <span id="toggleOrcamentosIcon" class="toggle-pill">▲ Minimizar</span>
       </span>
     </h2>
@@ -1519,7 +1699,7 @@
           <div class="itens-cotacao-box">
             <div class="itens-cotacao-header">
               <div>
-                <strong style="font-size:0.86rem;">🧩 Itens do Orçamento (Qtd • Descrição • Valor)</strong>
+                <strong style="font-size:0.84rem;">🧩 Itens do Orçamento (Qtd • Descrição • Valor)</strong>
                 <div class="helper-inline" style="margin-top:2px;">Adicione quantos itens precisar; o total soma automaticamente acima</div>
               </div>
               <button type="button" class="btn-add-item-cot" onclick="adicionarLinhaItemCotacao()">➕ Adicionar item</button>
@@ -2463,12 +2643,14 @@
           oninput="aoDigitarValorItemCotacao(event)"
         >
       </div>
-      <button
-        type="button"
-        class="btn-rem-item-cot"
-        title="Remover item"
-        onclick="removerLinhaItemCotacao('${rowId}')"
-      >🗑️</button>
+      <div class="item-cot-acoes-mobile">
+        <button
+          type="button"
+          class="btn-rem-item-cot"
+          title="Remover item"
+          onclick="removerLinhaItemCotacao('${rowId}')"
+        >🗑️</button>
+      </div>
     `;
 
     lista.appendChild(row);
